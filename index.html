@@ -583,6 +583,9 @@ td.hb{white-space:nowrap}
 .act:hover{border-color:var(--fizz)}
 .act:disabled{opacity:.6;cursor:wait}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.wrap:has(#vMapa:not([hidden])){max-width:1500px}
+.mapa-fr{display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px;background:#F7F5EF}
+.mapa-fr:fullscreen{border-radius:0;height:100vh}
 .btn-up.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
 .cz-bar{display:grid;gap:10px;margin-bottom:16px}
 .sel{font:600 15px var(--body);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
@@ -641,6 +644,7 @@ td.hb{white-space:nowrap}
         <button class="tile" data-k="ptc" style="--c:var(--lime)"><span class="dot">$</span><span><span class="name">PTC</span><span class="sub">Precio al consumidor</span></span><span class="go">→</span></button>
         <button class="tile" data-k="ptr" style="--c:var(--aqua)"><span class="dot">%</span><span><span class="name">PTR</span><span class="sub">Escalas K+T y AS</span></span><span class="go">→</span></button>
         <button class="tile" data-k="pm" style="--c:var(--lime)"><span class="dot">★</span><span><span class="name">Programa de Mercado</span><span class="sub">Ranking AS: volumen, SKUs, PM y relevamiento</span></span><span class="go">→</span></button>
+        <button class="tile" data-k="mapa" style="--c:var(--fizz)"><span class="dot">⌖</span><span><span class="name">Mapa de cobertura</span><span class="sub">Compradores, zonas y rutas de visita</span></span><span class="go">→</span></button>
         <a class="tile" href="https://aguussilva18-maker.github.io/relevamiento-pdv/" target="_blank" rel="noopener" style="--c:var(--heat);text-decoration:none;color:inherit"><span class="dot">R</span><span><span class="name">Relevamiento PDV</span><span class="sub">Visitas, fotos y oportunidades en el punto de venta</span></span><span class="go">↗</span></a>
       </div>
     </div>
@@ -661,7 +665,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 41 · 25/11</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 42 · 02/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -935,6 +939,30 @@ td.hb{white-space:nowrap}
       </div>
     </div>
   </div>
+  <section id="vMapa" class="view" hidden>
+    <div class="vhead">
+      <button class="back" data-back>← Volver</button>
+      <div class="vtitle"><h1>Mapa de cobertura</h1><p id="mapaUpd">Cargando…</p></div>
+      <div class="hbtns"><button class="btn-up ghost" id="mapaFull">⛶ Pantalla completa</button><button class="btn-up" id="mapaUpBtn">⬆ Actualizar mapa</button></div>
+    </div>
+    <div class="empty" id="mapaEmpty" hidden></div>
+    <iframe id="mapaFrame" class="mapa-fr" title="Mapa de cobertura" hidden></iframe>
+  </section>
+
+  <div class="modal" id="mMapa" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="mapaTitle">
+      <div class="sheet-head"><h2 id="mapaTitle">Actualizar mapa</h2><button class="x" id="mapaClose" aria-label="Cerrar">×</button></div>
+      <div class="step">
+        <p class="hint">Subí el archivo <b>clientes.json</b> del mapa. Se guarda cifrado con la clave del portal (no queda público en GitHub).</p>
+        <input id="mapaFile" class="file" type="file" accept=".json,application/json">
+        <label class="fl" for="mapaKey">CLAVE DE ADMINISTRADORA</label>
+        <input id="mapaKey" type="password" autocomplete="off">
+        <button class="btn-in" id="mapaGo" type="button">PUBLICAR</button>
+        <div class="msg" id="mapaMsg"></div>
+      </div>
+    </div>
+  </div>
+
   <section id="vPm" class="view" hidden>
     <div class="vhead">
       <button class="back" data-back>← Volver</button>
@@ -1228,7 +1256,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwgGTcWaZ0z7hCpbqEnXl8d
 /* Links de los botones (encriptados). Para cambiarlos usá editor.html */
 const PAYLOAD = {"iter":150000,"salt":"oDf/SsVP4Iwz8g/d/hvV1Q==","iv":"/Z6HxyD+MiiynQMU","data":"hy6POKZ4ljvNBQ/zsByZCD3PXdYjPz5R4BH5JmCgFjVdRxAldoxJwRci3Pam/SKv3UjuUhgkAoP9HxcjSv4HVoszQZ5zS5OR9x+JmQFe9SRXLWqQJx3pFRMHf9VrGUKL/iOKyaVDdEAUUh9blZKVPE2770d3nK61DtqjqOrapf7w4MoHs3kxT93pDgvoacDF4rFwhoeTDcCpkhI="};
 /* Botones que ya tienen tablero adentro del portal */
-const INTERNAL = { grillas: "vGrillas", objetivos: "vObj", cierres: "vObj", ptc: "vImg", ptr: "vImg", frescura: "vFr", combos: "vCb", gerencial: "vGer", pm: "vPm" };
+const INTERNAL = { grillas: "vGrillas", objetivos: "vObj", cierres: "vObj", ptc: "vImg", ptr: "vImg", frescura: "vFr", combos: "vCb", gerencial: "vGer", pm: "vPm", mapa: "vMapa" };
 
 const $ = id => document.getElementById(id);
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -1263,7 +1291,7 @@ async function openData(p, cred = CRED){
 
 /* ===== Navegación ===== */
 function go(view){
-  ["login","hub","vGrillas","vObj","vImg","vFr","vCb","vGer","vPm"].forEach(id => $(id).hidden = id !== view);
+  ["login","hub","vGrillas","vObj","vImg","vFr","vCb","vGer","vPm","vMapa"].forEach(id => $(id).hidden = id !== view);
   scrollTo(0,0);
 }
 function toast(msg){ $("toast").textContent = msg; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2600); }
@@ -1287,7 +1315,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 
 document.querySelectorAll(".tile[data-k]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.k;
-  if (INTERNAL[k]) { go(INTERNAL[k]); if (k === "grillas") loadGrillas(); if (k === "objetivos") loadObj(); if (k === "cierres") loadCierres(); if (k === "frescura") loadFr(); if (k === "combos") loadCb(); if (k === "gerencial") loadGer(); if (k === "pm") loadPm(); if (k === "ptc" || k === "ptr") loadImg(k); return; }
+  if (INTERNAL[k]) { go(INTERNAL[k]); if (k === "grillas") loadGrillas(); if (k === "objetivos") loadObj(); if (k === "cierres") loadCierres(); if (k === "frescura") loadFr(); if (k === "combos") loadCb(); if (k === "gerencial") loadGer(); if (k === "pm") loadPm(); if (k === "mapa") loadMapa(); if (k === "ptc" || k === "ptr") loadImg(k); return; }
   const url = LINKS[k];
   if (url && /^https?:\/\//i.test(url)) { window.open(url, "_blank", "noopener"); return; }
   toast(b.querySelector(".name").textContent + ": próximamente");
@@ -3600,6 +3628,49 @@ $("ppGo").addEventListener("click", async () => {
     $("ppFile").value = ""; planCalc();
   } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error al cargar"; }
   $("ppGo").disabled = false;
+});
+
+/* ===== Mapa de cobertura (mapa.html en el repo + clientes cifrados en el Apps Script) ===== */
+const MAPA = { d:null, up:null };
+async function loadMapa(){
+  const fr = $("mapaFrame"), em = $("mapaEmpty");
+  try {
+    if (!MAPA.d){ $("mapaUpd").textContent = "Cargando…"; const p = await apiGet("mapa_cli");
+      if (p && p.data){ MAPA.d = await openData(p); MAPA.up = p.updated; } }
+    if (!MAPA.d){ em.hidden = false; em.innerHTML = "Todavía no hay datos del mapa. Tocá <b>⬆ Actualizar mapa</b> y subí <b>clientes.json</b>."; fr.hidden = true; $("mapaUpd").textContent = "Sin datos"; return; }
+    em.hidden = true; fr.hidden = false;
+    $("mapaUpd").textContent = `Cierre ${MAPA.d.corte || "?"} · ${fmtN(MAPA.d.rows.length)} clientes` + (MAPA.up ? ` · actualizado ${new Date(MAPA.up).toLocaleDateString("es-AR")}` : "");
+    if (fr.dataset.ok !== "1"){ fr.dataset.ok = "1"; fr.src = "mapa.html?v=" + Date.now(); }
+    else mapaSend();
+  } catch(e){ console.error(e); em.hidden = false; em.textContent = "No se pudo cargar el mapa"; }
+}
+function mapaSend(){ const fr = $("mapaFrame"); if (MAPA.d && fr.contentWindow) fr.contentWindow.postMessage({tipo:"mapa_cli", d:MAPA.d}, location.origin); }
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data) return;
+  if (e.data.tipo === "mapa_listo") mapaSend();
+  if (e.data.tipo === "mapa_alto" && e.data.h > 600 && !document.fullscreenElement) $("mapaFrame").style.height = Math.max(720, e.data.h + 4) + "px";
+});
+$("mapaFull").addEventListener("click", () => { const f = $("mapaFrame"); if (f.requestFullscreen) f.requestFullscreen().catch(() => {}); });
+$("mapaUpBtn").addEventListener("click", () => { $("mMapa").hidden = false; $("mapaMsg").textContent = ""; $("mapaMsg").className = "msg"; });
+$("mapaClose").addEventListener("click", () => $("mMapa").hidden = true);
+$("mapaGo").addEventListener("click", async () => {
+  const m = $("mapaMsg"), f = $("mapaFile").files[0], key = $("mapaKey").value;
+  m.className = "msg";
+  if (!f){ m.className = "msg bad"; m.textContent = "Elegí el archivo clientes.json"; return; }
+  if (!key){ m.className = "msg bad"; m.textContent = "Escribí la clave de administradora"; return; }
+  $("mapaGo").disabled = true;
+  try {
+    m.textContent = "Leyendo…";
+    let d; try { d = JSON.parse(await f.text()); } catch(e){ throw new Error("El archivo no es un clientes.json válido"); }
+    if (!d || !Array.isArray(d.rows) || !d.rows.length) throw new Error("El archivo no tiene clientes");
+    m.textContent = "Publicando…";
+    const stamp = {updated:new Date().toISOString()};
+    const res = await apiPut("mapa_cli", key, Object.assign(await sealData(d), stamp));
+    if (!res.ok) throw new Error(res.error || "No se pudo guardar");
+    MAPA.d = d; MAPA.up = stamp.updated; m.className = "msg ok"; m.textContent = `¡Listo! ${fmtN(d.rows.length)} clientes · cierre ${d.corte || "?"}`;
+    $("mapaFile").value = ""; const fr = $("mapaFrame"); fr.dataset.ok = ""; loadMapa();
+  } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error al cargar"; }
+  $("mapaGo").disabled = false;
 });
 
 /* ===== Clientes habilitados (combos CNC, listados REF, etc.) ===== */
