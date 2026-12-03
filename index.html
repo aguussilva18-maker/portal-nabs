@@ -584,6 +584,8 @@ td.hb{white-space:nowrap}
 .act:disabled{opacity:.6;cursor:wait}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
 .wrap:has(#vMapa:not([hidden])){max-width:1500px}
+#iTabs{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr))}#iTabs .tab{width:100%;text-align:center}
+@media (max-width:560px){#iTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mapa-fr{display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px;background:#F7F5EF}
 .mapa-fr:fullscreen{border-radius:0;height:100vh}
 .btn-up.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
@@ -642,7 +644,7 @@ td.hb{white-space:nowrap}
       <h3>EJECUCIÓN EN EL PDV</h3>
       <div class="tiles">
         <button class="tile" data-k="ptc" style="--c:var(--lime)"><span class="dot">$</span><span><span class="name">PTC</span><span class="sub">Precio al consumidor</span></span><span class="go">→</span></button>
-        <button class="tile" data-k="ptr" style="--c:var(--aqua)"><span class="dot">%</span><span><span class="name">PTR</span><span class="sub">Escalas K+T y AS</span></span><span class="go">→</span></button>
+        <button class="tile" data-k="ptr" style="--c:var(--aqua)"><span class="dot">%</span><span><span class="name">PTR</span><span class="sub">Drop Bajo, Drop Alto, Mayorista y Cadenitas</span></span><span class="go">→</span></button>
         <button class="tile" data-k="pm" style="--c:var(--lime)"><span class="dot">★</span><span><span class="name">Programa de Mercado</span><span class="sub">Ranking AS: volumen, SKUs, PM y relevamiento</span></span><span class="go">→</span></button>
         <button class="tile" data-k="mapa" style="--c:var(--fizz)"><span class="dot">⌖</span><span><span class="name">Mapa de cobertura</span><span class="sub">Compradores, zonas y rutas de visita</span></span><span class="go">→</span></button>
         <a class="tile" href="https://aguussilva18-maker.github.io/relevamiento-pdv/" target="_blank" rel="noopener" style="--c:var(--heat);text-decoration:none;color:inherit"><span class="dot">R</span><span><span class="name">Relevamiento PDV</span><span class="sub">Visitas, fotos y oportunidades en el punto de venta</span></span><span class="go">↗</span></a>
@@ -665,7 +667,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 43 · 02/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 45 · 03/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -1223,11 +1225,11 @@ const redraw=()=>{ if(RAF) return; RAF=requestAnimationFrame(()=>{RAF=0; draw();
 const oscuro=()=>{const t=document.documentElement.dataset.theme; return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
 const lat2y=(lat,n)=>{const r=lat*Math.PI/180; return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;};
 const y2lat=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
-function tile(z,x,y){ const k=(oscuro()?'d':'l')+z+'/'+x+'/'+y; let t=TILES.get(k); if(t) return t;
+function tile(z,x,y){ const k=z+'/'+x+'/'+y; let t=TILES.get(k); if(t) return t;
   const img=new Image(); img.crossOrigin='anonymous'; t={img,ok:false}; TILES.set(k,t);
   img.onload=()=>{t.ok=true; if(!BASEOK){BASEOK=true; baseLista();} redraw();};
   img.onerror=()=>{BASEFAIL++;};
-  img.src=`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/${oscuro()?'dark_all':'rastertiles/voyager'}/${z}/${x}/${y}${(window.devicePixelRatio||1)>1?'@2x':''}.png`;
+  img.src=`https://tile.openstreetmap.org/${z}/${x}/${y}.png`; /* OpenStreetMap: sin clave ni marca de agua */
   if(TILES.size>600){ const it=TILES.keys(); for(let i=0;i<200;i++) TILES.delete(it.next().value); }
   return t; }
 function drawBase(){ if(!BASEOK&&BASEFAIL>8) return false;
@@ -1235,7 +1237,7 @@ function drawBase(){ if(!BASEOK&&BASEFAIL>8) return false;
   const [lon0,lat0]=toW(0,H),[lon1,lat1]=toW(W,0);
   const x0=Math.floor((lon0+180)/360*n), x1=Math.floor((lon1+180)/360*n), y0=Math.floor(lat2y(lat1,n)), y1=Math.floor(lat2y(lat0,n));
   if((x1-x0+1)*(y1-y0+1)>120) return BASEOK;
-  ctx.save(); ctx.imageSmoothingEnabled=true;
+  ctx.save(); ctx.imageSmoothingEnabled=true; if(oscuro()) ctx.filter='invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)';
   for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++){ const t=tile(z,x,y); if(!t.ok) continue;
     const [ax,ay]=px({lon:x/n*360-180,lat:y2lat(y,n)}), [bx,by]=px({lon:(x+1)/n*360-180,lat:y2lat(y+1,n)});
     ctx.drawImage(t.img,ax,ay,bx-ax+.5,by-ay+.5); }
@@ -2814,7 +2816,7 @@ $("oGo").addEventListener("click", async () => {
 /* ===== PTC / PTR: imágenes ===== */
 const IMG_VIEWS = {
   ptc: {t:"PTC", slots:[{k:"img_ptc", n:"PTC sugerido"}]},
-  ptr: {t:"PTR", slots:[{k:"img_drop_bajo", n:"K+T"}, {k:"img_drop_alto", n:"AS"}]}
+  ptr: {t:"PTR", slots:[{k:"img_drop_bajo", n:"Drop Bajo"}, {k:"img_drop_alto", n:"Drop Alto"}, {k:"img_ptr_may", n:"Mayorista"}, {k:"img_ptr_cad", n:"Cadenitas"}]}
 };
 const IV = { view:null, slot:0, cache:{} };
 async function loadImg(view){
