@@ -584,8 +584,8 @@ td.hb{white-space:nowrap}
 .act:disabled{opacity:.6;cursor:wait}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
 .wrap:has(#vMapa:not([hidden])){max-width:1500px}
-#iTabs{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(4,minmax(0,1fr))}#iTabs .tab{width:100%;text-align:center}
-@media (max-width:560px){#iTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#iTabs{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(6,minmax(0,1fr))}#iTabs .tab{width:100%;text-align:center}
+@media (max-width:900px){#iTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mapa-fr{display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px;background:#F7F5EF}
 .mapa-fr:fullscreen{border-radius:0;height:100vh}
 .btn-up.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
@@ -644,7 +644,7 @@ td.hb{white-space:nowrap}
       <h3>EJECUCIÓN EN EL PDV</h3>
       <div class="tiles">
         <button class="tile" data-k="ptc" style="--c:var(--lime)"><span class="dot">$</span><span><span class="name">PTC</span><span class="sub">Precio al consumidor</span></span><span class="go">→</span></button>
-        <button class="tile" data-k="ptr" style="--c:var(--aqua)"><span class="dot">%</span><span><span class="name">PTR</span><span class="sub">Drop Bajo, Drop Alto, Mayorista y Cadenitas</span></span><span class="go">→</span></button>
+        <button class="tile" data-k="ptr" style="--c:var(--aqua)"><span class="dot">%</span><span><span class="name">PTR</span><span class="sub">Drops, Mayorista, Cadenitas, Red Bull y Aguas</span></span><span class="go">→</span></button>
         <button class="tile" data-k="pm" style="--c:var(--lime)"><span class="dot">★</span><span><span class="name">Programa de Mercado</span><span class="sub">Ranking AS: volumen, SKUs, PM y relevamiento</span></span><span class="go">→</span></button>
         <button class="tile" data-k="mapa" style="--c:var(--fizz)"><span class="dot">⌖</span><span><span class="name">Mapa de cobertura</span><span class="sub">Compradores, zonas y rutas de visita</span></span><span class="go">→</span></button>
         <a class="tile" href="https://aguussilva18-maker.github.io/relevamiento-pdv/" target="_blank" rel="noopener" style="--c:var(--heat);text-decoration:none;color:inherit"><span class="dot">R</span><span><span class="name">Relevamiento PDV</span><span class="sub">Visitas, fotos y oportunidades en el punto de venta</span></span><span class="go">↗</span></a>
@@ -667,7 +667,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 45 · 03/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 46 · 03/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -2816,7 +2816,7 @@ $("oGo").addEventListener("click", async () => {
 /* ===== PTC / PTR: imágenes ===== */
 const IMG_VIEWS = {
   ptc: {t:"PTC", slots:[{k:"img_ptc", n:"PTC sugerido"}]},
-  ptr: {t:"PTR", slots:[{k:"img_drop_bajo", n:"Drop Bajo"}, {k:"img_drop_alto", n:"Drop Alto"}, {k:"img_ptr_may", n:"Mayorista"}, {k:"img_ptr_cad", n:"Cadenitas"}]}
+  ptr: {t:"PTR", slots:[{k:"img_drop_bajo", n:"Drop Bajo"}, {k:"img_drop_alto", n:"Drop Alto"}, {k:"img_ptr_may", n:"Mayorista"}, {k:"img_ptr_cad", n:"Cadenitas"}, {k:"img_ptr_rb", n:"Red Bull"}, {k:"img_ptr_agua", n:"Aguas"}]}
 };
 const IV = { view:null, slot:0, cache:{} };
 async function loadImg(view){
