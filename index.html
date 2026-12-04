@@ -583,7 +583,7 @@ td.hb{white-space:nowrap}
 .act:hover{border-color:var(--fizz)}
 .act:disabled{opacity:.6;cursor:wait}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
-.wrap:has(#vMapa:not([hidden])){max-width:1500px}
+.wrap:has(#vMapa:not([hidden])),.wrap:has(#vTaco:not([hidden])){max-width:1500px}
 #iTabs{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(6,minmax(0,1fr))}#iTabs .tab{width:100%;text-align:center}
 @media (max-width:900px){#iTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mapa-fr{display:block;width:100%;height:calc(100vh - 150px);min-height:720px;border:0;border-radius:18px;background:#F7F5EF}
@@ -663,12 +663,12 @@ td.hb{white-space:nowrap}
       <h3>GERENCIA</h3>
       <div class="tiles">
         <button class="tile" data-k="gerencial" style="--c:var(--sun)"><span class="dot">▲</span><span><span class="name">Tablero gerencial</span><span class="sub">Macros de venta vs año y mes anterior</span></span><span class="go">→</span></button>
-        <a class="tile" href="taco.html" style="--c:var(--heat);text-decoration:none;color:inherit"><span class="dot">T</span><span><span class="name">TACO Beyond Beer</span><span class="sub">Mi cierre, ranking y planes de acción · con clave</span></span><span class="go">→</span></a>
+        <button class="tile" data-k="taco" style="--c:var(--heat)"><span class="dot">T</span><span><span class="name">TACO Beyond Beer</span><span class="sub">Mi cierre, ranking y planes de acción · con clave</span></span><span class="go">→</span></button>
       </div>
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 47 · 04/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 48 · 04/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -942,6 +942,41 @@ td.hb{white-space:nowrap}
       </div>
     </div>
   </div>
+  <section id="vTaco" class="view" hidden>
+    <div class="vhead">
+      <button class="back" data-back>← Volver</button>
+      <div class="vtitle"><h1>TACO Beyond Beer</h1><p id="tacoUpd">Cargando…</p></div>
+      <div class="hbtns"><button class="btn-up ghost" id="tacoFull" hidden>⛶ Pantalla completa</button><button class="btn-up ghost" id="tacoLockBtn" hidden>🔒 Cerrar TACO</button><button class="btn-up" id="tacoUpBtn">⬆ Actualizar TACO</button></div>
+    </div>
+    <div class="ger-lock" id="tacoLock" hidden>
+      <form class="card" id="tacoForm" style="max-width:420px;width:100%;display:grid;gap:12px">
+        <h2>🔒 TACO con clave</h2>
+        <p>Es tu tablero personal: ingresá la clave del TACO para verlo.</p>
+        <input id="tacoPass" type="password" autocomplete="off" placeholder="Clave del TACO">
+        <button class="btn-in" type="submit">ABRIR</button>
+        <div class="msg" id="tacoErr"></div>
+      </form>
+    </div>
+    <div class="empty" id="tacoEmpty" hidden></div>
+    <iframe id="tacoFrame" class="mapa-fr" title="TACO Beyond Beer" hidden style="background:#faf6f2"></iframe>
+  </section>
+
+  <div class="modal" id="mTaco" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="tacoTitle">
+      <div class="sheet-head"><h2 id="tacoTitle">Actualizar TACO</h2><button class="x" id="tacoClose" aria-label="Cerrar">×</button></div>
+      <div class="step">
+        <p class="hint">Subí el archivo del TACO (<b>ARMAR_taco.html</b>, el <b>taco.html</b> o el TACO en HTML). Se guarda cifrado con la <b>clave del TACO</b>: solo lo abre quien la tenga. No va a GitHub.</p>
+        <input id="tacoFile" class="file" type="file" accept=".html,.htm,text/html">
+        <label class="fl" for="tacoKeyT">CLAVE DEL TACO <em class="opt">la que se va a pedir para abrirlo</em></label>
+        <input id="tacoKeyT" type="password" autocomplete="off">
+        <label class="fl" for="tacoKeyA">CLAVE DE ADMINISTRADORA</label>
+        <input id="tacoKeyA" type="password" autocomplete="off">
+        <button class="btn-in" id="tacoGo" type="button">PUBLICAR</button>
+        <div class="msg" id="tacoMsg"></div>
+      </div>
+    </div>
+  </div>
+
   <section id="vMapa" class="view" hidden>
     <div class="vhead">
       <button class="back" data-back>← Volver</button>
@@ -2241,7 +2276,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwgGTcWaZ0z7hCpbqEnXl8d
 /* Links de los botones (encriptados). Para cambiarlos usá editor.html */
 const PAYLOAD = {"iter":150000,"salt":"oDf/SsVP4Iwz8g/d/hvV1Q==","iv":"/Z6HxyD+MiiynQMU","data":"hy6POKZ4ljvNBQ/zsByZCD3PXdYjPz5R4BH5JmCgFjVdRxAldoxJwRci3Pam/SKv3UjuUhgkAoP9HxcjSv4HVoszQZ5zS5OR9x+JmQFe9SRXLWqQJx3pFRMHf9VrGUKL/iOKyaVDdEAUUh9blZKVPE2770d3nK61DtqjqOrapf7w4MoHs3kxT93pDgvoacDF4rFwhoeTDcCpkhI="};
 /* Botones que ya tienen tablero adentro del portal */
-const INTERNAL = { grillas: "vGrillas", objetivos: "vObj", cierres: "vObj", ptc: "vImg", ptr: "vImg", frescura: "vFr", combos: "vCb", gerencial: "vGer", pm: "vPm", mapa: "vMapa" };
+const INTERNAL = { grillas: "vGrillas", objetivos: "vObj", cierres: "vObj", ptc: "vImg", ptr: "vImg", frescura: "vFr", combos: "vCb", gerencial: "vGer", pm: "vPm", mapa: "vMapa", taco: "vTaco" };
 
 const $ = id => document.getElementById(id);
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -2276,7 +2311,7 @@ async function openData(p, cred = CRED){
 
 /* ===== Navegación ===== */
 function go(view){
-  ["login","hub","vGrillas","vObj","vImg","vFr","vCb","vGer","vPm","vMapa"].forEach(id => $(id).hidden = id !== view);
+  ["login","hub","vGrillas","vObj","vImg","vFr","vCb","vGer","vPm","vMapa","vTaco"].forEach(id => $(id).hidden = id !== view);
   scrollTo(0,0);
 }
 function toast(msg){ $("toast").textContent = msg; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").hidden = true, 2600); }
@@ -2300,7 +2335,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 
 document.querySelectorAll(".tile[data-k]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.k;
-  if (INTERNAL[k]) { go(INTERNAL[k]); if (k === "grillas") loadGrillas(); if (k === "objetivos") loadObj(); if (k === "cierres") loadCierres(); if (k === "frescura") loadFr(); if (k === "combos") loadCb(); if (k === "gerencial") loadGer(); if (k === "pm") loadPm(); if (k === "mapa") loadMapa(); if (k === "ptc" || k === "ptr") loadImg(k); return; }
+  if (INTERNAL[k]) { go(INTERNAL[k]); if (k === "grillas") loadGrillas(); if (k === "objetivos") loadObj(); if (k === "cierres") loadCierres(); if (k === "frescura") loadFr(); if (k === "combos") loadCb(); if (k === "gerencial") loadGer(); if (k === "pm") loadPm(); if (k === "mapa") loadMapa(); if (k === "taco") loadTaco(); if (k === "ptc" || k === "ptr") loadImg(k); return; }
   const url = LINKS[k];
   if (url && /^https?:\/\//i.test(url)) { window.open(url, "_blank", "noopener"); return; }
   toast(b.querySelector(".name").textContent + ": próximamente");
@@ -3605,7 +3640,7 @@ async function loadGer(force){
     if (!GER.cred){ $("gerUpd").textContent = "Acceso con clave gerencial"; gerShow("lock"); return; }
     if (!GER.idx){
       try { GER.idx = normIdx(await openData(GER.idxP, GER.cred)); }
-      catch(e){ GER.cred = null; try{ sessionStorage.removeItem("nabs_ger"); }catch(_){}
+      catch(e){ GER.cred = null; try{ sessionStorage.removeItem("nabs_ger"); sessionStorage.removeItem("nabs_taco"); }catch(_){}
         $("gerUpd").textContent = "Acceso con clave gerencial"; gerShow("lock"); $("gerLkMsg").textContent = "Clave gerencial incorrecta"; return; }
     }
     const yms = Object.keys(GER.idx.m).sort().reverse();
@@ -4613,6 +4648,74 @@ $("ppGo").addEventListener("click", async () => {
     $("ppFile").value = ""; planCalc();
   } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error al cargar"; }
   $("ppGo").disabled = false;
+});
+
+/* ===== TACO Beyond Beer: la página entera guardada cifrada con su propia clave ===== */
+const TACO = { p:undefined, html:null, pass:null };
+const tacoCred = k => ["TACO", k];
+function tacoShow(){
+  const fr = $("tacoFrame");
+  $("tacoLock").hidden = true; $("tacoEmpty").hidden = true; fr.hidden = false; $("tacoFull").hidden = false; $("tacoLockBtn").hidden = false;
+  /* adentro del portal no hace falta su botón "Volver al portal" (abriría el portal dentro del recuadro) */
+  if (fr.dataset.ok !== "1"){ fr.dataset.ok = "1"; fr.srcdoc = TACO.html.replace(/<\/head>/i, '<style>a[href="./"]{display:none!important}</style></head>'); }
+}
+async function loadTaco(){
+  const fr = $("tacoFrame");
+  try {
+    if (TACO.p === undefined){ $("tacoUpd").textContent = "Cargando…"; TACO.p = await apiGet("taco_html"); if (!TACO.p || !TACO.p.data) TACO.p = null; }
+    if (!TACO.p){ fr.hidden = true; $("tacoLock").hidden = true; $("tacoEmpty").hidden = false; $("tacoEmpty").innerHTML = "Todavía no hay TACO cargado. Tocá <b>⬆ Actualizar TACO</b> y subí el archivo."; $("tacoUpd").textContent = "Sin datos"; return; }
+    $("tacoUpd").textContent = TACO.p.updated ? "Actualizado " + new Date(TACO.p.updated).toLocaleDateString("es-AR") : "";
+    if (TACO.html){ tacoShow(); return; }
+    let k = null; try { k = sessionStorage.getItem("nabs_taco"); } catch(e){}
+    if (k && await tacoOpen(k)) return;
+    fr.hidden = true; $("tacoEmpty").hidden = true; $("tacoLock").hidden = false; $("tacoFull").hidden = true; $("tacoLockBtn").hidden = true; $("tacoErr").textContent = "";
+    setTimeout(() => $("tacoPass").focus(), 50);
+  } catch(e){ console.error(e); $("tacoEmpty").hidden = false; $("tacoEmpty").textContent = "No se pudo cargar el TACO"; }
+}
+async function tacoOpen(k){
+  try { const d = await openData(TACO.p, tacoCred(k)); TACO.html = d.html; TACO.pass = k; try { sessionStorage.setItem("nabs_taco", k); } catch(e){} tacoShow(); return true; }
+  catch(e){ try { sessionStorage.removeItem("nabs_taco"); } catch(_){} return false; }
+}
+$("tacoForm").addEventListener("submit", async e => { e.preventDefault(); const k = $("tacoPass").value; if (!k) return;
+  $("tacoErr").className = "msg"; $("tacoErr").textContent = "Abriendo…";
+  if (await tacoOpen(k)){ $("tacoPass").value = ""; } else { $("tacoErr").className = "msg bad"; $("tacoErr").textContent = "Clave incorrecta"; } });
+$("tacoLockBtn").addEventListener("click", () => { TACO.html = null; TACO.pass = null; try { sessionStorage.removeItem("nabs_taco"); } catch(e){} const fr = $("tacoFrame"); fr.srcdoc = ""; fr.dataset.ok = ""; loadTaco(); });
+$("tacoFull").addEventListener("click", () => { const f = $("tacoFrame"); if (f.requestFullscreen) f.requestFullscreen().catch(() => {}); });
+$("tacoUpBtn").addEventListener("click", () => { $("mTaco").hidden = false; $("tacoMsg").textContent = ""; $("tacoMsg").className = "msg"; });
+$("tacoClose").addEventListener("click", () => $("mTaco").hidden = true);
+/* acepta el ARMAR_taco.html (trae el TACO adentro), el taco.html cifrado (con su clave) o el TACO en HTML directo */
+async function tacoExtract(txt, k){
+  let m = txt.match(/const SRC="([A-Za-z0-9+\/=]+)"/);
+  if (m) return new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)));
+  m = txt.match(/const P=(\{"iter":\d+,"salt":"[^"]+","iv":"[^"]+","data":"[^"]+"\})/);
+  if (m){ const P = JSON.parse(m[1]), bb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    try { const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(k), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:bb(P.salt), iterations:P.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+      const pl = await crypto.subtle.decrypt({name:"AES-GCM", iv:bb(P.iv)}, key, bb(P.data));
+      return new TextDecoder().decode(await gz(new Uint8Array(pl), "d")); }
+    catch(e){ throw new Error("Ese taco.html está cifrado con otra clave: poné en CLAVE DEL TACO la misma con la que lo armaste"); } }
+  if (/<html[\s>]/i.test(txt) && /TACO/i.test(txt)) return txt;
+  throw new Error("No reconozco el archivo: subí ARMAR_taco.html o el TACO en HTML");
+}
+$("tacoGo").addEventListener("click", async () => {
+  const m = $("tacoMsg"), f = $("tacoFile").files[0], kt = $("tacoKeyT").value, ka = $("tacoKeyA").value;
+  m.className = "msg";
+  if (!f){ m.className = "msg bad"; m.textContent = "Elegí el archivo del TACO"; return; }
+  if (kt.length < 6){ m.className = "msg bad"; m.textContent = "La clave del TACO tiene que tener al menos 6 caracteres"; return; }
+  if (!ka){ m.className = "msg bad"; m.textContent = "Escribí la clave de administradora"; return; }
+  $("tacoGo").disabled = true;
+  try {
+    m.textContent = "Leyendo…";
+    const html = await tacoExtract(await f.text(), kt);
+    m.textContent = "Publicando…";
+    const stamp = {updated:new Date().toISOString()}, p = Object.assign(await sealData({html}, tacoCred(kt)), stamp);
+    const res = await apiPut("taco_html", ka, p);
+    if (!res.ok) throw new Error(res.error || "No se pudo guardar");
+    TACO.p = p; TACO.html = html; TACO.pass = kt; try { sessionStorage.setItem("nabs_taco", kt); } catch(e){}
+    $("tacoFrame").dataset.ok = ""; m.className = "msg ok"; m.textContent = "¡Listo! El TACO quedó guardado con su clave";
+    $("tacoFile").value = ""; $("tacoKeyT").value = ""; loadTaco();
+  } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error al cargar"; }
+  $("tacoGo").disabled = false;
 });
 
 /* ===== Mapa de cobertura (mapa.html en el repo + clientes cifrados en el Apps Script) ===== */
