@@ -609,6 +609,8 @@ td.hb{white-space:nowrap}
 .cg-list{display:grid;gap:6px}.cg-row{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.25);font-size:12.5px}
 .cg-row small{display:block;opacity:.75;font-size:11.5px;margin-top:2px}.cg-row.ok{border-color:rgba(46,170,90,.6)}.cg-row.bad{border-color:rgba(255,77,109,.7)}.cg-ic{font-weight:900;text-align:center}
 .cg-row.ok .cg-ic{color:#2eaa5a}.cg-row.bad .cg-ic{color:#ff4d6d}
+.cg-alert{border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:8px}.cg-alert:empty{display:none}.cg-alert.bad{background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.6)}.cg-alert.ok{background:rgba(46,170,90,.14);border:1px solid rgba(46,170,90,.6);font-weight:800}
+.cg-e.venc span{color:#ff6b85;font-weight:700}.cg-warn{color:#ff8fa3!important;font-weight:800}
 .cg-est{display:grid;gap:4px;margin-top:8px}.cg-e{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.18);font-size:13px}.cg-e small{display:block;opacity:.7;font-size:11px}.cg-e b{white-space:nowrap}.cg-e b.no{opacity:.5;font-weight:600}
 .ger-lock{display:grid;place-items:center;padding:24px 0}
 .ger-lock .card h2{color:var(--ink);font:800 17px var(--display)}
@@ -719,7 +721,7 @@ td.hb{white-space:nowrap}
     <div class="sec">
       <h3>GERENCIA</h3>
       <div class="tiles">
-        <button class="tile" data-k="carga" style="--c:var(--lime)"><span class="dot">⬆</span><span><span class="name">Centro de carga</span><span class="sub">Subí todos los archivos juntos y mirá cuándo se actualizó cada cosa</span></span><span class="go">→</span></button>
+        <button class="tile" data-k="carga" style="--c:var(--lime)"><span class="dot">⬆</span><span><span class="name">Centro de carga</span><span class="sub" id="cgTileSub">Subí todos los archivos juntos y mirá cuándo se actualizó cada cosa</span></span><span class="go">→</span></button>
         <button class="tile" data-k="gerencial" style="--c:var(--sun)"><span class="dot">▲</span><span><span class="name">Tablero gerencial</span><span class="sub">Macros de venta vs año y mes anterior</span></span><span class="go">→</span></button>
         <button class="tile" data-k="mapa" style="--c:var(--fizz)"><span class="dot">⌖</span><span><span class="name">Mapa y ficha del PDV</span><span class="sub">Qué compra cada cliente, combos, rotación y zonas · con clave gerencial</span></span><span class="go">→</span></button>
         <button class="tile" data-k="taco" style="--c:var(--heat)"><span class="dot">T</span><span><span class="name">TACO Beyond Beer</span><span class="sub">Mi cierre, ranking y planes de acción · con clave gerencial</span></span><span class="go">→</span></button>
@@ -727,7 +729,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 51 · 04/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 52 · 04/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -2078,6 +2080,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
     <div class="sheet" role="dialog" aria-labelledby="cgTitle" style="max-width:640px">
       <div class="sheet-head"><h2 id="cgTitle">⬆ Centro de carga</h2><button class="x" id="cgClose" aria-label="Cerrar">×</button></div>
       <div class="step">
+        <div id="cgAlertTop" class="cg-alert" hidden></div>
         <p class="hint">Elegí <b>todos los archivos juntos</b> (bases, frescura, Book, CHESS, PI, relevamiento, objetivos, punto de pedido, clientes.json, venta de combos, TACO). Cada uno se reconoce solo y va a su lugar.<br><b>No se borra nada:</b> cada archivo reemplaza solo su parte y lo que no subís queda como estaba. Las bases se suman por mes.</p>
         <input id="cgFiles" class="file" type="file" multiple accept=".xlsx,.xls,.xlsm,.csv,.json,.html,.htm">
         <div id="cgList" class="cg-list"></div>
@@ -2090,6 +2093,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
       </div>
       <div class="step">
         <h3 class="fl" style="margin:0">ÚLTIMA ACTUALIZACIÓN DE CADA COSA</h3>
+        <div id="cgAlert" class="cg-alert" hidden></div>
         <div id="cgEst" class="cg-est"></div>
       </div>
     </div>
@@ -2430,6 +2434,7 @@ function toast(msg){ $("toast").textContent = msg; $("toast").hidden = false; cl
 async function tryLogin(u, p, silent){
   try { const d = await decryptLinks(u, p); LINKS = d.links || {}; CRED = [u, p];
         $("whoName").textContent = u; go("hub");
+        setTimeout(async () => { try { if (gerPass() && await gerCheck(gerPass())) cgEstado(true); } catch(e){} }, 1200);
         try{ sessionStorage.setItem("nabs", JSON.stringify([u,p])) }catch(e){}
   } catch(e){ if(!silent) $("err").textContent = "Usuario o contraseña incorrectos"; }
 }
@@ -5299,13 +5304,38 @@ $("cgGo").addEventListener("click", async () => {
   } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error"; }
   $("cgGo").disabled = false;
 });
-const CG_EST = [["grillas", "Grillas (base plana)"], ["objetivos", "Objetivos del mes"], ["ger_idx", "Tablero gerencial"], ["rot", "Rotación (frescura)"], ["frescura", "Frescura"], ["combos", "Combos"], ["book_acc", "Book (simulador)"], ["pm_list", "PI · programa de mercado"], ["pm_rel", "Relevamiento"], ["mapa_cli", "Mapa (clientes)"], ["cb_venta", "Venta de combos"], ["ger_pp", "Punto de pedido"], ["habilitados", "Clientes habilitados"], ["taco_html", "TACO"]];
-async function cgEstado(){
-  $("cgEst").innerHTML = `<p class="hint">Cargando…</p>`;
+const CG_EST = [
+  ["grillas", "Grillas (base plana)", ["hab", 1], "todos los días"], ["ger_idx", "Tablero gerencial", ["hab", 1], "todos los días (base plana)"],
+  ["cb_venta", "Venta de combos", ["hab", 1], "todos los días"], ["frescura", "Frescura", ["cal", 3], "cada 3 días"], ["ger_pp", "Punto de pedido", ["cal", 3], "cada 3 días"],
+  ["combos", "Combos (Book + CHESS)", ["cal", 7], "cada semana"], ["book_acc", "Book (simulador)", ["cal", 7], "cada semana"], ["pm_rel", "Relevamiento", ["cal", 7], "cada semana"],
+  ["objetivos", "Objetivos del mes", ["mes"], "cada mes"], ["pm_list", "PI · programa de mercado", ["mes"], "cada mes"], ["mapa_cli", "Mapa (clientes.json)", ["mes"], "cada mes"], ["taco_html", "TACO", ["mes"], "cada mes"],
+  ["rot", "Rotación (frescura)", null, "sale sola de la base plana"], ["habilitados", "Clientes habilitados", null, "cuando cambia la lista"]];
+function cgVencido(up, rule){
+  if (!rule) return false; if (!up) return true;
+  const d0 = new Date(up), hoy = new Date(); d0.setHours(0, 0, 0, 0); hoy.setHours(0, 0, 0, 0);
+  if (rule[0] === "mes") return d0.getFullYear() * 12 + d0.getMonth() < hoy.getFullYear() * 12 + hoy.getMonth();
+  if (rule[0] === "cal") return (hoy - d0) / 864e5 > rule[1];
+  let n = 0; for (let d = new Date(d0); d < hoy; ){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0) n++; } return n > rule[1];
+}
+async function cgEstado(silent){
+  if (!silent) $("cgEst").innerHTML = `<p class="hint">Cargando…</p>`;
   const r = await Promise.all(CG_EST.map(([k]) => apiGet(k).catch(() => null)));
-  const meses = GER.idx ? Object.keys(GER.idx.m).sort().map(k => ymLabel(k) + (gFull(k, GER.idx.m[k].d) ? "" : " al " + pad2(GER.idx.m[k].d))).join(", ") : "";
-  $("cgEst").innerHTML = CG_EST.map(([k, l], i) => { const p = r[i], up = p && p.data && p.updated;
-    return `<div class="cg-e"><span>${l}${k === "ger_idx" && meses ? `<small>${esc(meses)}</small>` : ""}</span><b class="${up ? "" : "no"}">${up ? fmtDate(up) : "sin datos"}</b></div>`; }).join("");
+  const meses = GER.idx ? Object.keys(GER.idx.m).sort() : [], cym = curYM();
+  const falta = [];
+  const rows = CG_EST.map(([k, l, rule, cada], i) => { const p = r[i], up = p && p.data && p.updated;
+    let venc = cgVencido(up, rule), extra = "";
+    if (k === "ger_idx" && meses.length){ extra = meses.map(x => ymLabel(x) + (gFull(x, GER.idx.m[x].d) ? "" : " al " + pad2(GER.idx.m[x].d))).join(", ");
+      const prev = (() => { const y = +cym.slice(0, 4), m = +cym.slice(5) - 1; return m ? y + "-" + pad2(m) : (y - 1) + "-12"; })();
+      if (GER.idx.m[prev] && !gFull(prev, GER.idx.m[prev].d) && new Date().getDate() > 1){ venc = true; extra += " · falta cerrar " + ymLabel(prev); } }
+    if (venc) falta.push(`<b>${l}</b> (${up ? "última " + fmtDate(up) : "sin datos"} · se actualiza ${cada})`);
+    return `<div class="cg-e${venc ? " venc" : ""}"><span>${venc ? "⚠ " : ""}${l}<small>${extra ? esc(extra) + " · " : ""}${rule ? "se actualiza " : ""}${cada}</small></span><b class="${up ? "" : "no"}">${up ? fmtDate(up) : "sin datos"}</b></div>`; });
+  const ad = $("cgAlert");
+  ad.className = "cg-alert " + (falta.length ? "bad" : "ok");
+  ad.innerHTML = falta.length ? `⚠ <b>Falta actualizar ${falta.length === 1 ? "1 cosa" : falta.length + " cosas"}:</b><br>${falta.join("<br>")}` : "✓ Todo al día";
+  const ts = $("cgTileSub"); if (ts){ ts.textContent = falta.length ? `⚠ Falta actualizar: ${falta.length === 1 ? "1 cosa" : falta.length + " cosas"}` : "✓ Todo al día · subí todos los archivos juntos"; ts.classList.toggle("cg-warn", !!falta.length); }
+  $("cgAlertTop").hidden = !falta.length; $("cgAlertTop").className = ad.className; $("cgAlertTop").innerHTML = ad.innerHTML;
+  if (!silent) $("cgEst").innerHTML = rows.join("");
+  return falta.length;
 }
 function cgOpen(){ $("mCarga").hidden = false; if (!$("cgKeyG").value) $("cgKeyG").value = gerPass(); cgEstado(); }
 $("cgClose").addEventListener("click", () => $("mCarga").hidden = true);
