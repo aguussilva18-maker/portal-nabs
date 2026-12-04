@@ -605,6 +605,11 @@ td.hb{white-space:nowrap}
 .rr-tl{position:relative;height:8px;border-radius:5px;margin-top:8px;background:linear-gradient(90deg,#7ee081,#ff4d6d)}.rr-tl em{position:absolute;top:-3px;width:2px;height:14px;background:currentColor}
 .rr-lg{display:flex;justify-content:space-between;font-size:10px;opacity:.7;margin-top:3px}
 .rr-nr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.rr-nr small{display:block;font-size:11px;opacity:.75}.rr-d{font:900 20px var(--display);color:#1e9fd9;text-align:right}.rr-d small{display:block;font:700 10px var(--body);opacity:.7}
+
+.cg-list{display:grid;gap:6px}.cg-row{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.25);font-size:12.5px}
+.cg-row small{display:block;opacity:.75;font-size:11.5px;margin-top:2px}.cg-row.ok{border-color:rgba(46,170,90,.6)}.cg-row.bad{border-color:rgba(255,77,109,.7)}.cg-ic{font-weight:900;text-align:center}
+.cg-row.ok .cg-ic{color:#2eaa5a}.cg-row.bad .cg-ic{color:#ff4d6d}
+.cg-est{display:grid;gap:4px;margin-top:8px}.cg-e{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.18);font-size:13px}.cg-e small{display:block;opacity:.7;font-size:11px}.cg-e b{white-space:nowrap}.cg-e b.no{opacity:.5;font-weight:600}
 .ger-lock{display:grid;place-items:center;padding:24px 0}
 .ger-lock .card h2{color:var(--ink);font:800 17px var(--display)}
 .ger-lock .card p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
@@ -714,6 +719,7 @@ td.hb{white-space:nowrap}
     <div class="sec">
       <h3>GERENCIA</h3>
       <div class="tiles">
+        <button class="tile" data-k="carga" style="--c:var(--lime)"><span class="dot">⬆</span><span><span class="name">Centro de carga</span><span class="sub">Subí todos los archivos juntos y mirá cuándo se actualizó cada cosa</span></span><span class="go">→</span></button>
         <button class="tile" data-k="gerencial" style="--c:var(--sun)"><span class="dot">▲</span><span><span class="name">Tablero gerencial</span><span class="sub">Macros de venta vs año y mes anterior</span></span><span class="go">→</span></button>
         <button class="tile" data-k="mapa" style="--c:var(--fizz)"><span class="dot">⌖</span><span><span class="name">Mapa y ficha del PDV</span><span class="sub">Qué compra cada cliente, combos, rotación y zonas · con clave gerencial</span></span><span class="go">→</span></button>
         <button class="tile" data-k="taco" style="--c:var(--heat)"><span class="dot">T</span><span><span class="name">TACO Beyond Beer</span><span class="sub">Mi cierre, ranking y planes de acción · con clave gerencial</span></span><span class="go">→</span></button>
@@ -721,7 +727,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 49 · 04/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 51 · 04/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -1063,7 +1069,7 @@ td.hb{white-space:nowrap}
 :root{
   --bg:#F7F5EF; --panel:#FFFFFF; --ink:#13203F; --ink2:#4A5573; --muted:#8A93A8; --line:rgba(19,32,63,.12);
   --navy:#13203F; --gold:#F2B134; --map:#EEF1F7; --grid:rgba(19,32,63,.06); --street:rgba(255,255,255,.95); --streetTxt:#5A6584;
-  --buy:#1E9E5A; --rec:#F2B134; --no:#D64545; --off:#B9C0D0; --task:#7B4FE0;
+  --buy:#1E9E5A; --rec:#F2B134; --esp:#6FA8DC; --no:#D64545; --off:#B9C0D0; --task:#7B4FE0;
   --f-d:"Baloo 2","Poppins",system-ui,sans-serif; --f-b:"Poppins",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -1205,7 +1211,7 @@ body.visita .layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 
 <div class="top">
   <div>
-    <h1>Mapa de cobertura · Noviembre</h1>
+    <h1 id="mTit">Mapa de cobertura · Noviembre</h1>
     <p id="sub">Clientes de la cartera por foco: quién compró, a quién recuperar y quién todavía no compró.</p>
   </div>
   <span style="display:flex;gap:8px;align-items:center"><a href="./" id="toPortal" class="badge" style="background:var(--panel);color:var(--navy);border:1.5px solid var(--navy);text-decoration:none">← Portal</a><span class="badge" id="corte">Cierre 30/11</span></span>
@@ -1254,6 +1260,11 @@ const MESAS={'AVILA EZEQUIEL':'Avila','ECEIZA KEVIN':'Eceiza','RIERA SALA DANIEL
 const DIAS=['LUN','MAR','MIE','JUE','VIE','SAB'];
 const DIAL={LUN:'Lunes',MAR:'Martes',MIE:'Miércoles',JUE:'Jueves',VIE:'Viernes',SAB:'Sábado',LJ:'Lu·Ju',MV:'Ma·Vi',MS:'Mi·Sa'};
 const FREQ={LJ:['LUN','JUE'],MV:['MAR','VIE'],MS:['MIE','SAB']};
+let M0='noviembre',M1='octubre',DIA0=0,YM0='';
+function visitas(r){ if(!DIA0||!YM0) return 99; const y=+YM0.slice(0,4),m=+YM0.slice(5)-1; let n=0; const D=['','LUN','MAR','MIE','JUE','VIE','SAB'];
+  for(let d=0; d<DIA0; d++){ const t=new Date(y,m,d); const c=D[t.getDay()]; if(c&&r.dias.includes(c)) n++; } return n; }
+const ritmo=r=>st.foco==='cza'?r.rC:r.rN;
+const espera=r=>{ if(estado(r)!=='rec') return false; const q=ritmo(r); return !!q&&q[1]<=Math.max(q[0]*1.25+1,3); };
 const diaOk=r=>!st.dia||(FREQ[st.dia]||[st.dia]).some(d=>r.dias.includes(d));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
@@ -1366,7 +1377,7 @@ function draw(){
     ctx.beginPath();for(let x=ox;x<W;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,H);}for(let y=oy;y<H;y+=step){ctx.moveTo(0,y);ctx.lineTo(W,y);}ctx.stroke();} }
   if(!conBase) drawCalles();
   const list=filt().filter(r=>r.lat!=null);
-  const col={buy:css('--buy'),rec:css('--rec'),no:css('--no'),off:css('--off'),task:css('--task')};
+  const col={buy:css('--buy'),rec:css('--rec'),esp:css('--esp'),no:css('--no'),off:css('--off'),task:css('--task')};
   // zonas de promotor: relleno según cobertura del foco, borde con el color del promotor
   ZONAS=st.zonas&&(st.modo!=='visita'||st.mesa)?zonas(filt()):[];
   ctx.lineJoin='round';
@@ -1381,9 +1392,9 @@ function draw(){
   ctx.globalAlpha=1;
   const rad=Math.max(st.zonas?2.2:2.6,Math.min(7,view.s/(st.zonas?600:450)));
   pts=[];
-  const order={off:0,buy:1,no:2,rec:3,task:3};
+  const order={off:0,esp:1,buy:1,no:2,rec:3,task:3};
   const items=list.map(r=>{let k;
-    if(st.modo==='compra') k=estado(r);
+    if(st.modo==='compra'){ k=estado(r); if(k==='rec'&&espera(r)) k='esp'; }
     else if(st.modo==='tareas') k=pend(r)>0?'task':'off';
     else if(st.modo==='visita') k=r.nf>=5?'buy':(r.nf>=3?'rec':'off');
     else k=estado(r)==='buy'?'off':(pend(r)>0?'task':'off');
@@ -1481,7 +1492,7 @@ cv.addEventListener('pointermove',e=>{
     if(!z){tip.hidden=true;return;}
     tip.innerHTML=`<b>Zona ${tc(z.prom)}</b> · ${MESAS[z.mesa]||z.mesa}<br>${z.n} clientes · ${z.area.toFixed(1)} km² · ${z.dens.toFixed(0)} clientes/km²<br>${Math.round(z.visDia)} visitas por día · ${z.nNuc>1?z.nNuc+' núcleos'+(z.cruces.length?' · la ruta cruza entre núcleos':' · cada día uno solo'):'zona continua'}<br>Cobertura ${FOCOS.find(f=>f[0]===st.foco)[1]}: <b>${z.pct}%</b> (${z.b} de ${z.n})<br>Para recuperar: ${z.rc} · No compraron con tarea: ${z.op}<br><i style="opacity:.75">Tocá la zona para filtrarla</i>`;
     tip.hidden=false; tip.style.left=Math.min(W-tip.offsetWidth-8,mx+14)+'px'; tip.style.top=Math.max(8,Math.min(H-tip.offsetHeight-8,my+14))+'px'; return; }
-  const r=best[2],e2=estado(r),lab={buy:'Compró en noviembre',rec:'Compró en octubre, en noviembre no',no:'No compró'}[e2];
+  const r=best[2],e2=estado(r),q=ritmo(r),rt=q?` · compra cada ~${q[0]} días, la última hace ${q[1]}`:'',lab=espera(r)?`Compró en ${M1}: todavía no le toca${rt}`:{buy:`Compró en ${M0}`,rec:`Compró en ${M1}, en ${M0} todavía no: atrasado${rt}`,no:`No compró ni en ${M1} ni en ${M0}`}[e2];
   tip.innerHTML=`<b>${r.nom}</b><br>Cód. ${r.cod} · ${tc(r.prom)}<br>${r.loc} · visita ${r.dias||'-'}<br>${FOCOS.find(f=>f[0]===st.foco)[1]}: ${lab}<br>Tareas NABs: ${r.tv} validadas de ${r.tt}${r.eq?`<br>❄ ${r.eq} equipo${r.eq>1?'s':''}: ${r.eqT}`:''}${r.tipo==='AS'?'<br>Autoservicio':''}${r.av?`<br>Sobre ${r.av}`:''}${window.parent!==window?'<br><i style="opacity:.75">Tocá para ver la ficha</i>':''}`;
   tip.hidden=false;const tw=tip.offsetWidth,th=tip.offsetHeight;
   tip.style.left=Math.min(W-tw-8,mx+14)+'px';tip.style.top=Math.max(8,Math.min(H-th-8,my+14))+'px';
@@ -1530,7 +1541,7 @@ function render(){
   // leyenda
   const lg=document.getElementById('legend');
   const hint=st.zonas&&!st.mesa?`<span style="color:var(--ink2)">Elegí una mesa para ver cada zona con su cobertura</span>`:'';
-  if(st.modo==='compra') lg.innerHTML=hint+`<span><i class="dot" style="background:var(--buy)"></i>Compró ${fl} en noviembre</span><span><i class="dot" style="background:var(--rec)"></i>Compró en octubre, no en noviembre</span><span><i class="dot" style="background:var(--no)"></i>No compró</span>`;
+  if(st.modo==='compra') lg.innerHTML=hint+`<span><i class="dot" style="background:var(--buy)"></i>Compró ${fl} en ${M0}</span><span><i class="dot" style="background:var(--rec)"></i>Compró en ${M1} y ya se atrasó: recuperar</span><span><i class="dot" style="background:var(--esp)"></i>Compró en ${M1}, todavía no le toca por su ritmo</span><span><i class="dot" style="background:var(--no)"></i>No compró</span>`;
   else if(st.modo==='tareas') lg.innerHTML=`<span><i class="dot" style="background:var(--task)"></i>Con tareas NABs pendientes</span><span><i class="dot" style="background:var(--off)"></i>Sin pendientes</span>`;
   else if(st.modo==='visita') lg.innerHTML=`<span><i class="dot" style="background:var(--buy)"></i>Cliente vidriera (5+ focos)</span><span><i class="dot" style="background:var(--rec)"></i>3 a 4 focos</span><span><i class="dot" style="background:var(--off)"></i>Menos de 3</span><span><i style="width:11px;height:11px;border:2px solid var(--ink);display:inline-block"></i>Autoservicio / mayorista</span><span><i class="dot" style="border:2px solid var(--ink);background:transparent"></i>Sobre avenida o ruta</span><span>🟨 1-5 autoservicios de la visita · ⚪ a, b, c… del paso</span>`;
   else lg.innerHTML=`<span><i class="dot" style="background:var(--task)"></i>No compró ${fl} y tiene tarea pendiente</span><span><i class="dot" style="background:var(--off)"></i>Resto</span>`;
@@ -1538,15 +1549,16 @@ function render(){
   document.getElementById('eqBtn').setAttribute('aria-pressed',!!st.eq);
   document.getElementById('callesBtn').setAttribute('aria-pressed',st.calles!==false);
   // stats
-  const L=filt(),n=L.length,b=L.filter(r=>estado(r)==='buy').length,rc=L.filter(r=>estado(r)==='rec').length,no=n-b-rc;
+  const L=filt(),n=L.length,b=L.filter(r=>estado(r)==='buy').length,es=L.filter(espera).length,rc=L.filter(r=>estado(r)==='rec').length-es,no=n-b-rc-es;
   const tp=L.reduce((s,r)=>s+pend(r),0),tt=L.reduce((s,r)=>s+r.tt,0),tv=L.reduce((s,r)=>s+r.tv,0);
   const op=L.filter(r=>estado(r)!=='buy'&&pend(r)>0).length;
   const scope=[st.mesa&&(MESAS[st.mesa]||st.mesa),st.prom&&tc(st.prom),st.dia&&DIAL[st.dia],st.loc].filter(Boolean).join(' · ')||'Toda la cartera';
   document.getElementById('stats').innerHTML=`<p class="lbl">Cobertura ${fl} · ${scope}</p>
     <div class="big">${pc(b,n)}%<small>${b.toLocaleString('es-AR')} de ${n.toLocaleString('es-AR')}</small></div>
-    <div class="bar"><i style="width:${b/n*100||0}%;background:var(--buy)"></i><i style="width:${rc/n*100||0}%;background:var(--rec)"></i><i style="width:${no/n*100||0}%;background:var(--no)"></i></div>
+    <div class="bar"><i style="width:${b/n*100||0}%;background:var(--buy)"></i><i style="width:${rc/n*100||0}%;background:var(--rec)"></i><i style="width:${es/n*100||0}%;background:var(--esp)"></i><i style="width:${no/n*100||0}%;background:var(--no)"></i></div>
     <div class="kv"><i class="dot" style="background:var(--buy)"></i><span>Compraron</span><span class="n">${b.toLocaleString('es-AR')}</span>
-    <i class="dot" style="background:var(--rec)"></i><span>Para recuperar (oct sí, nov no)</span><span class="n">${rc.toLocaleString('es-AR')}</span>
+    <i class="dot" style="background:var(--rec)"></i><span>Para recuperar (${M1.slice(0,3)} sí, ${M0.slice(0,3)} no y ya se atrasó)</span><span class="n">${rc.toLocaleString('es-AR')}</span>
+    <i class="dot" style="background:var(--esp)"></i><span>Compró en ${M1}, todavía no le toca (en su ritmo)</span><span class="n">${es.toLocaleString('es-AR')}</span>
     <i class="dot" style="background:var(--no)"></i><span>No compraron</span><span class="n">${no.toLocaleString('es-AR')}</span>
     <i class="dot" style="background:var(--task)"></i><span>Tareas NABs pendientes</span><span class="n">${tp.toLocaleString('es-AR')}</span>
     <i class="dot" style="background:var(--task);opacity:.5"></i><span>No compraron y tienen tarea</span><span class="n">${op.toLocaleString('es-AR')}</span></div>
@@ -1573,7 +1585,7 @@ function render(){
     if(byProm) st.prom=st.prom===k?'':k; else {st.mesa=st.mesa===k?'':k; st.prom='';}
     save();render();fit();draw();};
   const sin=L.filter(r=>r.lat==null).length;
-  document.getElementById('nota').textContent=`Recup. = compraron en octubre y en noviembre todavía no. ${sin?`${sin} clientes de esta selección no tienen coordenadas en el maestro: cuentan en los números pero no aparecen en el mapa.`:''}`;
+  document.getElementById('nota').textContent=`Recup. = compraron en ${M1} y en ${M0} todavía no. ${sin?`${sin} clientes de esta selección no tienen coordenadas en el maestro: cuentan en los números pero no aparecen en el mapa.`:''}`;
   draw();
 }
 
@@ -1591,7 +1603,7 @@ function zonaCard(Z){
     ['Densidad',`${z.dens.toFixed(0)} clientes/km² · ${cmp(z.dens,D,'más concentrada','más dispersa')} (${D.toFixed(0)})`, z.dens<D*.8],
     ['Carga diaria',`${Math.round(z.visDia)} visitas por día · ${cmp(z.visDia,V,'más cargada','con lugar para sumar')} (${Math.round(V)})`, z.visDia>V*1.25],
     [`Cobertura ${fl}`,`${z.pct}% · ${z.pct>=P+5?'arriba':z.pct<=P-5?'abajo':'parecida a'} de la mesa (${Math.round(P)}%)`, z.pct<=P-5],
-    ['Oportunidad',`${z.rc} para recuperar de octubre · ${z.op} no compraron y tienen tarea`, false]];
+    ['Oportunidad',`${z.rc} para recuperar de ${M1} · ${z.op} no compraron y tienen tarea`, false]];
   const alertas=items.filter(i=>i[2]).length;
   const veredicto=alertas>=2?'Zona para revisar: con estos números cuesta cubrirla bien.':(alertas===1?'Zona viable, con un punto a mirar.':'Zona equilibrada para una ruta de visita.');
   el.hidden=false;
@@ -1680,7 +1692,7 @@ function evaluar(rs,titulo,sub){
     <p class="lbl" style="margin-top:14px">Quién la visita y cuándo</p>
     <p style="margin:0;font-size:13px">${Object.entries(prom).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([p,c])=>`${tc(p)} (${c})`).join(' · ')}</p>
     <p style="margin:4px 0 0;font-size:13px">Mejor día para recorrerla: <b>${DIAL[dias[0][0]]}</b> (${dias[0][1]} clientes con visita)${dias[1]&&dias[1][1]?` · después ${DIAL[dias[1][0]].toLowerCase()} (${dias[1][1]})`:''}</p>
-    <p class="note">${n} clientes en la zona · ${rec} para recuperar de octubre en UNG · ${rs.filter(r=>!(r.nov&1)&&pend(r)>0).length} no compraron y tienen tarea.</p>`;
+    <p class="note">${n} clientes en la zona · ${rec} para recuperar de ${M1} en UNG · ${rs.filter(r=>!(r.nov&1)&&pend(r)>0).length} no compraron y tienen tarea.</p>`;
 }
 
 // ---------- recorridos de 5 autoservicios ----------
@@ -1818,14 +1830,14 @@ function renderNC(el,sec){
   let html=tabsHTML()+`<p class="lbl" style="margin-top:12px">Ruta de no compradores · ${fl}</p>
     <ol style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px">
       <li>Elegí el <b>foco</b>, el <b>promotor</b> o la <b>localidad</b>, y si querés el <b>día de visita</b>.</li>
-      <li>La ruta arranca por los que <b>compraron en octubre y en noviembre no</b>, y sigue por los de tarea pendiente, siempre por cercanía.</li>
+      <li>La ruta arranca por los que <b>compraron en ${M1} y en ${M0} no</b>, y sigue por los de tarea pendiente, siempre por cercanía.</li>
       <li>Tocá un cliente en el mapa para sacarlo o sumarlo.</li></ol>
     <label style="font-size:12px;font-weight:600;color:var(--ink2);display:flex;flex-direction:column;gap:4px">Foco<select id="ncFoco">${FOCOS.map(([k,l])=>`<option value="${k}"${k===st.foco?' selected':''}>${l}</option>`).join('')}</select></label>`;
   if(H.vacio){ html+=`<p class="note" style="margin-top:10px">${H.vacio}</p>`; if(REC.length){ sec.hidden=false; sec.innerHTML=recPanel(null); } else { sec.hidden=true; sec.innerHTML=''; } }
   else {
     html+=`<div class="vsum"><div><b>${H.stops.length}</b><span>paradas</span></div><div><b>${H.rec}</b><span>para recuperar</span></div><div><b>${kmV(H)}</b><span>km</span></div><div><b class="${H.termina<=TIEMPO.fin+1?'ok':'bad'}">${hhmm(H.termina)}</b><span>termina</span></div></div>
-      <p class="note" style="margin:0 0 6px">${H.total} ${NC.solo?'para recuperar':'no compradores'} de ${fl} en la selección (${H.totRec} compraron en octubre); entran ${H.stops.length} en el horario.</p>
-      <div class="vbtns" style="margin-bottom:6px"><button class="chip" type="button" id="ncSolo" aria-pressed="${!!NC.solo}">${NC.solo?'✓ ':''}Solo los que compraron en octubre</button></div>
+      <p class="note" style="margin:0 0 6px">${H.total} ${NC.solo?'para recuperar':'no compradores'} de ${fl} en la selección (${H.totRec} compraron en ${M1}); entran ${H.stops.length} en el horario.</p>
+      <div class="vbtns" style="margin-bottom:6px"><button class="chip" type="button" id="ncSolo" aria-pressed="${!!NC.solo}">${NC.solo?'✓ ':''}Solo los que compraron en ${M1}</button></div>
       <div class="vtime"><label>🕘 Desde <input id="tIni" value="${hhmm(TIEMPO.ini)}" style="width:52px"></label><label>hasta <input id="tFin" value="${hhmm(TIEMPO.fin)}" style="width:52px"></label><label>AS <input id="tAs" value="${TIEMPO.as}" style="width:34px"> min</label><label>K+T/Ref/May <input id="tKt" value="${TIEMPO.kt}" style="width:34px"> min</label></div>
       <div class="vbtns">${gmTramos(H.stops).map((u,k,arr)=>`<a class="chip vgo" href="${u}" target="_blank" rel="noopener">🗺 ${arr.length>1?`Google Maps · parte ${k+1}`:'Abrir en Google Maps'}</a>`).join('')}
         <button class="chip" type="button" id="ncCopiar">Copiar para WhatsApp</button><button class="chip" type="button" id="ncReset">Volver a la ruta sugerida</button></div>
@@ -1835,7 +1847,7 @@ function renderNC(el,sec){
     const rows=H.stops.map((s,i)=>{ const r=s.r, d=i?km(H.stops[i-1].r,r):0, e=estado(r);
       return `<div class="vpaso nc${recDe(r.cod)?' done':''}">
         <span class="vhora">${hhmm(s.llega)}</span><span class="vlet nc">${i+1}</span>
-        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span>${e==='rec'?'<span class="nfb rec">Compró en octubre</span>':''}
+        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span>${e==='rec'?'<span class="nfb rec">Compró en ${M1}</span>':''}
           <p class="vdir">📍 ${r.dir||'sin dirección'}${r.loc?', '+r.loc:''} · ${i?(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'):'inicio'} · visita ${r.dias||'-'}</p>
           ${claveHTML(r)}<div class="fds" style="margin-top:5px">${dot(r)}</div>
           <p class="vmeta" style="margin-top:4px"><span class="bad">Llevar: ${fl}</span>${pend(r)?` · <span class="vtar">${pend(r)} tareas pendientes</span>`:''}${r.eq?' · ❄ equipo':''}</p><div style="margin-top:6px">${chk(r)}</div></div>
@@ -1843,7 +1855,7 @@ function renderNC(el,sec){
     const scope=[st.prom&&tc(st.prom),st.loc,st.dia&&DIAL[st.dia]].filter(Boolean).join(' · ');
     sec.hidden=false;
     sec.innerHTML=`<div class="hband"><div><p class="eyebrow">Ruta de no compradores · ${fl}</p><h2>${scope||'Selección'} · ${hhmm(TIEMPO.ini)} a ${hhmm(H.termina)}</h2>
-        <p>${H.stops.length} paradas · ${H.rec} compraron ${fl} en octubre y en noviembre no · ${kmV(H)} km${st.dia?'':` · mejor día ${DIAL[H.dias[0][0]].toLowerCase()} (${H.dias[0][1]} con visita)`}</p></div>
+        <p>${H.stops.length} paradas · ${H.rec} compraron ${fl} en ${M1} y en ${M0} no · ${kmV(H)} km${st.dia?'':` · mejor día ${DIAL[H.dias[0][0]].toLowerCase()} (${H.dias[0][1]} con visita)`}</p></div>
         <div class="hwarn"><b>Objetivo de la ruta</b><span>Que vuelvan a comprar ${fl}</span><span>${H.stops.filter(s=>pend(s.r)>0).length} tienen tarea para validar</span></div></div>
       ${recPanel(H)}<div class="htl"><div class="vcam" style="margin-left:0;border-left:0;padding-left:0">${rows}</div></div>`;
   }
@@ -1854,7 +1866,7 @@ function renderNC(el,sec){
   const so=document.getElementById('ncSolo'); if(so) so.onclick=()=>{NC.solo=!NC.solo; saveNC(); render();};
   const rs=document.getElementById('ncReset'); if(rs) rs.onclick=()=>{NC={off:[],extra:[],solo:NC.solo}; saveNC(); render();};
   const cp=document.getElementById('ncCopiar'); if(cp) cp.onclick=async()=>{ const H=hojaNC();
-    const t=`🎯 *RUTA NO COMPRADORES · ${fl.toUpperCase()}*\n${[st.prom&&tc(st.prom),st.loc,st.dia&&DIAL[st.dia]].filter(Boolean).join(' · ')} · ${hhmm(TIEMPO.ini)} a ${hhmm(H.termina)} · ${H.stops.length} paradas\n\n`+H.stops.map((s,i)=>`${hhmm(s.llega)} *${i+1}. ${s.r.nom}*${estado(s.r)==='rec'?' (compró en octubre)':''}\n   📍 ${s.r.dir||''}${s.r.loc?', '+s.r.loc:''}\n   ${gm(s.r)}`).join('\n')+`\n\n🗺 Recorrido: ${gmTramos(H.stops).join('\n')}`;
+    const t=`🎯 *RUTA NO COMPRADORES · ${fl.toUpperCase()}*\n${[st.prom&&tc(st.prom),st.loc,st.dia&&DIAL[st.dia]].filter(Boolean).join(' · ')} · ${hhmm(TIEMPO.ini)} a ${hhmm(H.termina)} · ${H.stops.length} paradas\n\n`+H.stops.map((s,i)=>`${hhmm(s.llega)} *${i+1}. ${s.r.nom}*${estado(s.r)==='rec'?' (compró en ${M1})':''}\n   📍 ${s.r.dir||''}${s.r.loc?', '+s.r.loc:''}\n   ${gm(s.r)}`).join('\n')+`\n\n🗺 Recorrido: ${gmTramos(H.stops).join('\n')}`;
     try{await navigator.clipboard.writeText(t); cp.textContent='¡Copiado!';}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cp.textContent='¡Copiado!';}catch(_){cp.textContent='No se pudo copiar';}ta.remove();}
     setTimeout(()=>cp.textContent='Copiar para WhatsApp',1800); };
 }
@@ -2018,8 +2030,9 @@ new MutationObserver(draw).observe(document.documentElement,{attributes:true,att
 /* Los datos llegan desde el Portal NABs (cifrados ahí, nunca en el repo). Si el mapa se abre solo, prueba clientes.json al lado. */
 function cargarMapa(d){
 
-  KEYS=d.keys; if(st.dia&&!FREQ[st.dia]) st.dia=''; if(KEYS.includes('cza')&&!FOCOS.some(f=>f[0]==='cza')) FOCOS.unshift(['cza','🍺 Cerveza']); const CZB=KEYS.includes('cza')?1<<KEYS.indexOf('cza'):0;document.getElementById('corte').textContent='Cierre '+d.corte;
-  ROWS=d.rows.map(a=>({cod:a[0],nom:a[1],mesa:a[2],prom:a[3],dias:a[4],lat:a[5],lon:a[6],loc:a[7],nov:a[8],oct:a[9],tt:a[10],tv:a[11],av:a[12]||'',tipo:a[13]||'KT',nf:pop(a[8]&~CZB),eq:a[14]||0,eqT:a[15]||'',dir:a[16]||'',pm:a[17]||0,ss:a[18]||0,lata:a[19]||0}));
+  KEYS=d.keys; if(d.m0){M0=d.m0;M1=d.m1;DIA0=d.dia||0;YM0=d.ym0||'';} if(st.dia&&!FREQ[st.dia]) st.dia=''; if(KEYS.includes('cza')&&!FOCOS.some(f=>f[0]==='cza')) FOCOS.unshift(['cza','🍺 Cerveza']); const CZB=KEYS.includes('cza')?1<<KEYS.indexOf('cza'):0;document.getElementById('corte').textContent='Cierre '+d.corte;
+  if(d.m0){ document.getElementById('mTit').textContent='Mapa de cobertura · '+M0.charAt(0).toUpperCase()+M0.slice(1); setTimeout(()=>{document.getElementById('corte').textContent='Venta al '+DIA0+'/'+(+YM0.slice(5));},0); }
+  ROWS=d.rows.map(a=>({cod:a[0],nom:a[1],mesa:a[2],prom:a[3],dias:a[4],lat:a[5],lon:a[6],loc:a[7],nov:a[8],oct:a[9],tt:a[10],tv:a[11],av:a[12]||'',tipo:a[13]||'KT',nf:pop(a[8]&~CZB),eq:a[14]||0,eqT:a[15]||'',dir:a[16]||'',pm:a[17]||0,ss:a[18]||0,lata:a[19]||0,rN:a[20]||null,rC:a[21]||null}));
   armarCalles(); resize();render();fit();draw();
 }
 let MAPA_OK=false;
@@ -2058,6 +2071,27 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
       <div class="sheet-head"><h2 id="fichaTitle">Ficha del PDV</h2><button class="x" id="fichaClose" aria-label="Cerrar">×</button></div>
       <p class="hint" id="fichaUpd" style="margin:0 0 8px"></p>
       <div id="fichaBody" class="fi"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="mCarga" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="cgTitle" style="max-width:640px">
+      <div class="sheet-head"><h2 id="cgTitle">⬆ Centro de carga</h2><button class="x" id="cgClose" aria-label="Cerrar">×</button></div>
+      <div class="step">
+        <p class="hint">Elegí <b>todos los archivos juntos</b> (bases, frescura, Book, CHESS, PI, relevamiento, objetivos, punto de pedido, clientes.json, venta de combos, TACO). Cada uno se reconoce solo y va a su lugar.<br><b>No se borra nada:</b> cada archivo reemplaza solo su parte y lo que no subís queda como estaba. Las bases se suman por mes.</p>
+        <input id="cgFiles" class="file" type="file" multiple accept=".xlsx,.xls,.xlsm,.csv,.json,.html,.htm">
+        <div id="cgList" class="cg-list"></div>
+        <label class="fl" for="cgKeyG">CLAVE GERENCIAL <em class="opt">para bases, mapa, punto de pedido y TACO</em></label>
+        <input id="cgKeyG" type="password" autocomplete="off">
+        <label class="fl" for="cgKeyA">CLAVE DE ADMINISTRADORA</label>
+        <input id="cgKeyA" type="password" autocomplete="off">
+        <button class="btn-in" id="cgGo" type="button" disabled>PUBLICAR TODO</button>
+        <div class="msg" id="cgMsg"></div>
+      </div>
+      <div class="step">
+        <h3 class="fl" style="margin:0">ÚLTIMA ACTUALIZACIÓN DE CADA COSA</h3>
+        <div id="cgEst" class="cg-est"></div>
+      </div>
     </div>
   </div>
   <section id="vPm" class="view" hidden>
@@ -2412,6 +2446,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 
 document.querySelectorAll(".tile[data-k]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.k;
+  if (k === "carga") { cgOpen(); return; }
   if (INTERNAL[k]) { go(INTERNAL[k]); if (k === "grillas") loadGrillas(); if (k === "objetivos") loadObj(); if (k === "cierres") loadCierres(); if (k === "frescura") loadFr(); if (k === "combos") loadCb(); if (k === "gerencial") loadGer(); if (k === "pm") loadPm(); if (k === "mapa") loadMapa(); if (k === "taco") loadTaco(); if (k === "ptc" || k === "ptr") loadImg(k); return; }
   const url = LINKS[k];
   if (url && /^https?:\/\//i.test(url)) { window.open(url, "_blank", "noopener"); return; }
@@ -4844,10 +4879,23 @@ function mapaSend(){
   const fr = $("mapaFrame"); if (!MAPA.d || !fr.contentWindow) return;
   let d = MAPA.d;
   const G0 = FI.gs[FI.yms[0]], G1 = FI.gs[FI.yms[1]];
-  if (G0 && !d.keys.includes("cza") && d.keys.length < 30){
-    const kz = d.keys.length, bit = 1 << kz, bz = G => { const s = new Set(); if (G) for (const [cli, m] of G.cs){ for (const [si, bu] of m) if (bu > 0 && G.sku[si].un.startsWith("CERVEZA")){ s.add(cli); break; } } return s; };
-    const s0 = bz(G0), s1 = bz(G1);
-    d = Object.assign({}, d, {keys:[...d.keys, "cza"], rows:d.rows.map(a => { const b = a.slice(), c = String(a[0]); if (s0.has(c)) b[8] = (b[8] || 0) | bit; if (s1.has(c)) b[9] = (b[9] || 0) | bit; return b; })});
+  if (G0){
+    /* los focos se recalculan con la base plana: mes actual (al día de la base) y mes anterior; conv/jäger quedan del cierre como mes anterior */
+    const T = {ung:s => s.un === "UNG", aguas:s => s.un === "AGUAS ECO", h2oh:s => /H2O/.test(s.name), rb:s => /^RB\b|RED BULL/.test(s.name), black:s => /BLACK/.test(s.name), gat:s => /GAT/.test(s.name), cza:s => s.un.startsWith("CERVEZA")};
+    const keys = d.keys.includes("cza") ? d.keys.slice() : [...d.keys, "cza"];
+    const sets = G => { const o = {}; Object.keys(T).forEach(k => o[k] = new Set()); if (G) for (const [cli, m] of G.cs) for (const [si, bu] of m){ if (!(bu > 0)) continue; const sk = G.sku[si]; for (const k in T) if (T[k](sk)) o[k].add(cli); } return o; };
+    const S0 = sets(G0), S1 = G1 ? sets(G1) : null;
+    /* ritmo de compra de cada cliente (NABs y cerveza): días desde la última compra vs. cada cuántos días compra */
+    const RIT = new Map(), hoy = new Date(+FI.yms[0].slice(0, 4), +FI.yms[0].slice(5) - 1, G0.d);
+    const rit = (od) => { if (!od.length) return null; const last = od[od.length - 1], desde = Math.round((hoy - last) / 864e5);
+      const gap = od.length > 1 ? (last - od[0]) / 864e5 / (od.length - 1) : 30; return [Math.round(gap), desde]; };
+    if (G0.cd){ const all = new Set([...(G1 && G1.cd ? G1.cd.keys() : []), ...G0.cd.keys()]);
+      for (const c of all){ const oN = [], oC = [];
+        [[G1, FI.yms[1]], [G0, FI.yms[0]]].forEach(([G, ym]) => { if (!G || !G.cd || !ym) return; (G.cd.get(c) || []).forEach(a => { const t = new Date(+ym.slice(0, 4), +ym.slice(5) - 1, a[0]); if (a[4] + a[6] > 0) oN.push(t); if (a[5] > 0) oC.push(t); }); });
+        RIT.set(c, [rit(oN), rit(oC)]); } }
+    d = Object.assign({}, d, {keys, m0:fiMes(FI.yms[0]), m1:fiMes(FI.yms[1]) || "mes anterior", dia:G0.d, ym0:FI.yms[0], rows:d.rows.map(a => { const b = a.slice(), c = String(a[0]); let n = 0, o = 0;
+      keys.forEach((k, i) => { const bit = 1 << i; if (T[k]){ if (S0[k].has(c)) n |= bit; if (S1 ? S1[k].has(c) : (a[8] & bit)) o |= bit; } else if (a[8] & bit) o |= bit; });
+      b[8] = n; b[9] = o; const rn = RIT.get(c); b[20] = rn ? rn[0] : null; b[21] = rn ? rn[1] : null; return b; })});
   }
   fr.contentWindow.postMessage({tipo:"mapa_cli", d}, "*");
 }
@@ -5133,6 +5181,134 @@ function frRiesgoRender(D){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rf]"); if (!b) return; FRV.rf = b.dataset.rf; frRender(); });
 
+
+/* ===== Centro de carga: se suben todos los archivos juntos, cada uno va solo a su lugar ===== */
+const CG = { items:[] };
+const cgSleep = ms => new Promise(r => setTimeout(r, ms));
+function cgSet(id, files){ const dt = new DataTransfer(); (files || []).forEach(f => dt.items.add(f)); $(id).files = dt.files; }
+async function cgWait(id, ms = 900000){ const el = $(id), t0 = Date.now(); await cgSleep(60);
+  while (Date.now() - t0 < ms){ if (/\bok\b/.test(el.className)) return el.textContent; if (/\bbad\b/.test(el.className)) throw new Error(el.textContent); await cgSleep(300); }
+  throw new Error("Tardó demasiado"); }
+async function cgRun(msgId, btnId){ $(msgId).className = "msg"; $(msgId).textContent = ""; $(btnId).click(); return cgWait(msgId); }
+const cgHide = () => document.querySelectorAll(".modal").forEach(m => { if (m.id !== "mCarga") m.hidden = true; });
+const CG_TIPOS = {
+  base:"Base plana → Grillas, Objetivos, PM, Gerencial, ficha y rotación", maestro:"Maestro de clientes → Grillas", frescura:"Frescura (vencimientos y riesgo)", skus:"Lista de SKUs de frescura",
+  book:"Book de Acciones → Combos y simulador", chess:"CHESS (combos activos) → Combos", comp:"Composición de combos → Combos", lista:"Lista de precios → Combos y simulador",
+  pi:"PI → Programa de Mercado y ficha", rel:"Relevamiento → PM y ficha", obj:"Objetivos del mes", pp:"Punto de pedido → Compras (gerencial)",
+  clientes:"clientes.json → Mapa", cbv:"Venta de combos → Ficha del PDV", taco:"TACO"};
+async function cgDetect(f){
+  const n = f.name.toLowerCase();
+  if (/\.json$/.test(n)) return {t:"clientes"};
+  if (/\.html?$/.test(n)) return {t:"taco"};
+  if (!/\.(xlsx|xlsm|xls|csv)$/.test(n)) return {t:null};
+  const buf = await f.arrayBuffer();
+  const names = XLSX.read(buf, {type:"array", bookSheets:true}).SheetNames.map(norm);
+  if (names.includes("book acciones")) return {t:"book"};
+  if (names.includes("frescura")) return {t:"frescura"};
+  if (names.some(s => /^_?datos$/.test(s) || s === "visitas")) return {t:"rel"};
+  if (names.includes("objetivos")) return {t:"obj"};
+  const wb = XLSX.read(buf, {type:"array", sheetRows:40, cellDates:true});
+  const shs = wb.SheetNames.filter((s, i) => i < 3 || /^pi/i.test(s) || norm(s) === "ldp");
+  const H = new Set(); let aoa0 = null;
+  shs.forEach((s, i) => { const a = XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, defval:"", raw:true}); if (!i) aoa0 = a; a.forEach(r => r.forEach(c => { const v = norm(c); if (v) H.add(v); })); });
+  const h = x => H.has(x), hs = x => [...H].some(v => v.startsWith(x));
+  if (h("poc id") && (hs("negociado") || h("distribuidor"))) return {t:"pi"};
+  if (h(norm("Fuerza de venta 1 Dias de visita"))) return {t:"maestro"};
+  if (h("supervisor") && h("promotor") && h("canal") && (h("vol ung (hl)") || hs("ccc") || hs("tbd"))) return {t:"obj"};
+  if (h("identificador")) return {t:"chess"};
+  if (h("cod. sku") && h("cod. combo")) return {t:"comp"};
+  if (h("cod. combo") && h("codigo cliente")) return {t:"cbv"};
+  if (h("codigo cliente") && h("unidad de negocio")){
+    let ym = ""; const hi = aoa0 ? aoa0.findIndex(r => r.some(c => norm(c) === "codigo cliente")) : -1;
+    if (hi >= 0){ const N = aoa0[hi].map(norm), iF = N.indexOf("fecha"), iA = N.indexOf("ano"), iM = N.indexOf("mes"); const cnt = {};
+      aoa0.slice(hi + 1).forEach(r => { let d = iF >= 0 ? gerDate(r[iF]) : null; if (!d && iA >= 0 && iM >= 0){ const m = MESES.findIndex(x => norm(x) === norm(r[iM])) + 1; if (m) d = [+r[iA], m, 1]; } if (d){ const k = d[0] + "-" + pad2(d[1]); cnt[k] = (cnt[k] || 0) + 1; } });
+      ym = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || ""; }
+    return {t:"base", ym};
+  }
+  if (hs("cod_producto")) return {t:"lista"};
+  if (h("articulo") && h("stock")) return {t:"pp"};
+  if ([...H].some(v => v.startsWith("categor")) && ["cod","codigo","articulo","sku"].some(h)) return {t:"skus"};
+  return {t:null};
+}
+function cgList(){
+  $("cgList").innerHTML = CG.items.length ? CG.items.map((x, i) => `<div class="cg-row ${x.st || ""}"><span class="cg-ic">${x.st === "ok" ? "✓" : x.st === "bad" ? "✕" : x.st === "run" ? "⏳" : x.t ? "•" : "?"}</span><div><b>${esc(x.f.name)}</b><small>${x.t ? esc(CG_TIPOS[x.t]) + (x.ym ? " · " + ymLabel(x.ym) : "") : "No reconozco este archivo: subilo desde su sección"}${x.msg ? "<br>" + esc(x.msg) : ""}</small></div></div>`).join("") : "";
+}
+$("cgFiles").addEventListener("change", async () => {
+  const fs = [...$("cgFiles").files]; CG.items = fs.map(f => ({f, t:undefined}));
+  $("cgMsg").className = "msg"; $("cgMsg").textContent = "Reconociendo archivos…"; cgList();
+  for (const x of CG.items){ try { Object.assign(x, await cgDetect(x.f)); } catch(e){ x.t = null; } cgList(); }
+  const ok = CG.items.filter(x => x.t).length;
+  $("cgMsg").textContent = ok ? `${ok} de ${CG.items.length} archivos reconocidos. Revisá y tocá PUBLICAR TODO.` : "No reconocí ningún archivo";
+  $("cgGo").disabled = !ok;
+});
+$("cgGo").addEventListener("click", async () => {
+  const G = $("cgKeyG").value, A = $("cgKeyA").value, m = $("cgMsg"), it = CG.items.filter(x => x.t);
+  m.className = "msg";
+  if (!A){ m.className = "msg bad"; m.textContent = "Escribí la clave de administradora"; return; }
+  const of = t => it.filter(x => x.t === t), needG = it.some(x => ["base", "pp", "clientes", "cbv", "taco"].includes(x.t));
+  if (needG && !G){ m.className = "msg bad"; m.textContent = "Escribí la clave gerencial"; return; }
+  $("cgGo").disabled = true;
+  try {
+    if (needG){ m.textContent = "Verificando la clave gerencial…"; const p = await apiGet("ger_idx"); GER.idxP = p; if (p && p.data && !(await gerCheck(G))) throw new Error("La clave gerencial no coincide"); }
+    it.forEach(x => { x.st = ""; x.msg = ""; });
+    const paso = async (xs, fn) => { if (!xs.length) return; xs.forEach(x => { if (x.st !== "bad") x.st = "run"; }); cgList(); m.textContent = "Publicando " + xs.map(x => x.f.name).join(", ") + "…";
+      const add = (x, t) => x.msg = (x.msg ? x.msg + " · " : "") + t;
+      try { const r = await fn(); xs.forEach(x => { if (x.st !== "bad") x.st = "ok"; add(x, r || "Listo"); }); } catch(e){ console.error(e); xs.forEach(x => { x.st = "bad"; add(x, e.message || "Error"); }); }
+      cgHide(); cgList(); };
+    const bases = of("base").sort((a, b) => (a.ym || "").localeCompare(b.ym || "")), ult = bases[bases.length - 1];
+    /* 1. grillas con la base más nueva (+ maestro si vino) */
+    if (ult) await paso([ult, ...of("maestro")], async () => {
+      $("gUpBtn").click(); for (let i = 0; i < 40 && !U.focos; i++) await cgSleep(250); cgHide();
+      cgSet("upBase", [ult.f]); cgSet("upMae", of("maestro").map(x => x.f));
+      await cgRun("readMsg", "upRead"); $("upKey").value = A; return "Grillas: " + await cgRun("upMsg", "upGo"); });
+    else if (of("maestro").length) of("maestro").forEach(x => { x.st = "bad"; x.msg = "El maestro va junto con la base plana"; });
+    /* 2. gerencial con todas las bases (se suman por mes, no se borran los otros) */
+    if (bases.length){ await paso(bases, async () => {
+      $("gerUpBtn").click(); await cgSleep(1500); cgHide();
+      cgSet("gerFile", bases.map(x => x.f)); $("gerKeyG").value = G; $("gerKeyA").value = A; return "Gerencial: " + await cgRun("gerMsg", "gerGo"); }); }
+    /* 3. combos: Book + CHESS (+ composición) */
+    const bk = of("book"), ch = of("chess"), cp = of("comp"), ls = of("lista");
+    if ((bk.length && ch.length) || cp.length) await paso([...(ch.length ? bk : []), ...ch, ...cp], async () => {
+      $("cbUpBtn").click(); cgHide(); cgSet("cbBook", ch.length ? bk.map(x => x.f).slice(0, 1) : []); cgSet("cbChess", bk.length ? ch.map(x => x.f).slice(0, 1) : []); cgSet("cbComp", cp.map(x => x.f).slice(0, 1));
+      await cgRun("cbReadMsg", "cbRead"); $("cbKey").value = A; return await cgRun("cbMsg", "cbGo"); });
+    else if (ch.length) ch.forEach(x => { x.st = "bad"; x.msg = "CHESS va junto con el Book"; });
+    /* 4. Book (simulador) y lista de precios */
+    if (bk.length || ls.length) await paso([...bk, ...ls], async () => {
+      $("gpBkBtn").click(); cgHide(); cgSet("bkBook", bk.map(x => x.f).slice(0, 1)); cgSet("bkLista", ls.map(x => x.f).slice(0, 1)); $("bkKey").value = A;
+      const r = await cgRun("bkMsg", "bkGo"); return (bk.length && ch.length ? "Combos y simulador · " : "") + r; });
+    /* 5. frescura (+ lista de SKUs) */
+    const fr = of("frescura"), sk = of("skus");
+    if (fr.length) await paso([...fr, ...sk], async () => {
+      $("fUpBtn").click(); cgHide(); cgSet("frFile", [fr[0].f]); cgSet("frSkus", sk.map(x => x.f).slice(0, 1));
+      await cgRun("frReadMsg", "frRead"); $("frKey").value = A; return await cgRun("frMsg", "frGo"); });
+    else if (sk.length) sk.forEach(x => { x.st = "bad"; x.msg = "La lista de SKUs va junto con la frescura"; });
+    /* 6. PI y relevamiento */
+    for (const [t, md] of [["pi", "pi"], ["rel", "rel"]]) for (const x of of(t)) await paso([x], async () => { pmModal(md); cgHide(); cgSet("pmFile", [x.f]); $("pmKey").value = A; return await cgRun("pmMsg", "pmGo"); });
+    /* 7. objetivos */
+    for (const x of of("obj")) await paso([x], async () => { $("oUpBtn").click(); cgHide(); cgSet("oFile", [x.f]); $("oKey").value = A; return await cgRun("oMsg", "oGo"); });
+    /* 8. punto de pedido */
+    for (const x of of("pp")) await paso([x], async () => { $("gpPpBtn").click(); cgHide(); cgSet("ppFile", [x.f]); $("ppKey").value = A; return await cgRun("ppMsg", "ppGo"); });
+    /* 9. mapa y venta de combos */
+    const mp = [...of("clientes"), ...of("cbv")];
+    if (mp.length) await paso(mp, async () => { $("mapaUpBtn").click(); cgHide(); cgSet("mapaFile", mp.map(x => x.f)); $("mapaKeyG").value = G; $("mapaKey").value = A; return await cgRun("mapaMsg", "mapaGo"); });
+    /* 10. TACO */
+    for (const x of of("taco")) await paso([x], async () => { $("tacoUpBtn").click(); cgHide(); cgSet("tacoFile", [x.f]); $("tacoKeyT").value = G; $("tacoKeyA").value = A; return await cgRun("tacoMsg", "tacoGo"); });
+    const bad = it.filter(x => x.st === "bad").length;
+    m.className = bad ? "msg bad" : "msg ok"; m.textContent = bad ? `Terminó con ${bad} archivo${bad > 1 ? "s" : ""} con error (mirá el detalle). Lo demás quedó publicado.` : "¡Listo! Todo publicado. Lo que no subiste quedó como estaba.";
+    FI.ok = false; FRV.data = null; FRV.rot = undefined; cgEstado();
+  } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error"; }
+  $("cgGo").disabled = false;
+});
+const CG_EST = [["grillas", "Grillas (base plana)"], ["objetivos", "Objetivos del mes"], ["ger_idx", "Tablero gerencial"], ["rot", "Rotación (frescura)"], ["frescura", "Frescura"], ["combos", "Combos"], ["book_acc", "Book (simulador)"], ["pm_list", "PI · programa de mercado"], ["pm_rel", "Relevamiento"], ["mapa_cli", "Mapa (clientes)"], ["cb_venta", "Venta de combos"], ["ger_pp", "Punto de pedido"], ["habilitados", "Clientes habilitados"], ["taco_html", "TACO"]];
+async function cgEstado(){
+  $("cgEst").innerHTML = `<p class="hint">Cargando…</p>`;
+  const r = await Promise.all(CG_EST.map(([k]) => apiGet(k).catch(() => null)));
+  const meses = GER.idx ? Object.keys(GER.idx.m).sort().map(k => ymLabel(k) + (gFull(k, GER.idx.m[k].d) ? "" : " al " + pad2(GER.idx.m[k].d))).join(", ") : "";
+  $("cgEst").innerHTML = CG_EST.map(([k, l], i) => { const p = r[i], up = p && p.data && p.updated;
+    return `<div class="cg-e"><span>${l}${k === "ger_idx" && meses ? `<small>${esc(meses)}</small>` : ""}</span><b class="${up ? "" : "no"}">${up ? fmtDate(up) : "sin datos"}</b></div>`; }).join("");
+}
+function cgOpen(){ $("mCarga").hidden = false; if (!$("cgKeyG").value) $("cgKeyG").value = gerPass(); cgEstado(); }
+$("cgClose").addEventListener("click", () => $("mCarga").hidden = true);
 
 /* ===== Clientes habilitados (combos CNC, listados REF, etc.) ===== */
 const HAB_DEF = [["Combo 500 CNC","CNC"],["Combos listados REF","REF"]];
