@@ -729,7 +729,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 52 · 04/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 54 · 04/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -1849,7 +1849,7 @@ function renderNC(el,sec){
     const rows=H.stops.map((s,i)=>{ const r=s.r, d=i?km(H.stops[i-1].r,r):0, e=estado(r);
       return `<div class="vpaso nc${recDe(r.cod)?' done':''}">
         <span class="vhora">${hhmm(s.llega)}</span><span class="vlet nc">${i+1}</span>
-        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span>${e==='rec'?'<span class="nfb rec">Compró en ${M1}</span>':''}
+        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span>${e==='rec'?'<span class="nfb rec">Compró en '+M1+'</span>':''}
           <p class="vdir">📍 ${r.dir||'sin dirección'}${r.loc?', '+r.loc:''} · ${i?(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'):'inicio'} · visita ${r.dias||'-'}</p>
           ${claveHTML(r)}<div class="fds" style="margin-top:5px">${dot(r)}</div>
           <p class="vmeta" style="margin-top:4px"><span class="bad">Llevar: ${fl}</span>${pend(r)?` · <span class="vtar">${pend(r)} tareas pendientes</span>`:''}${r.eq?' · ❄ equipo':''}</p><div style="margin-top:6px">${chk(r)}</div></div>
@@ -1868,7 +1868,7 @@ function renderNC(el,sec){
   const so=document.getElementById('ncSolo'); if(so) so.onclick=()=>{NC.solo=!NC.solo; saveNC(); render();};
   const rs=document.getElementById('ncReset'); if(rs) rs.onclick=()=>{NC={off:[],extra:[],solo:NC.solo}; saveNC(); render();};
   const cp=document.getElementById('ncCopiar'); if(cp) cp.onclick=async()=>{ const H=hojaNC();
-    const t=`🎯 *RUTA NO COMPRADORES · ${fl.toUpperCase()}*\n${[st.prom&&tc(st.prom),st.loc,st.dia&&DIAL[st.dia]].filter(Boolean).join(' · ')} · ${hhmm(TIEMPO.ini)} a ${hhmm(H.termina)} · ${H.stops.length} paradas\n\n`+H.stops.map((s,i)=>`${hhmm(s.llega)} *${i+1}. ${s.r.nom}*${estado(s.r)==='rec'?' (compró en ${M1})':''}\n   📍 ${s.r.dir||''}${s.r.loc?', '+s.r.loc:''}\n   ${gm(s.r)}`).join('\n')+`\n\n🗺 Recorrido: ${gmTramos(H.stops).join('\n')}`;
+    const t=`🎯 *RUTA NO COMPRADORES · ${fl.toUpperCase()}*\n${[st.prom&&tc(st.prom),st.loc,st.dia&&DIAL[st.dia]].filter(Boolean).join(' · ')} · ${hhmm(TIEMPO.ini)} a ${hhmm(H.termina)} · ${H.stops.length} paradas\n\n`+H.stops.map((s,i)=>`${hhmm(s.llega)} *${i+1}. ${s.r.nom}*${estado(s.r)==='rec'?' (compró en '+M1+')':''}\n   📍 ${s.r.dir||''}${s.r.loc?', '+s.r.loc:''}\n   ${gm(s.r)}`).join('\n')+`\n\n🗺 Recorrido: ${gmTramos(H.stops).join('\n')}`;
     try{await navigator.clipboard.writeText(t); cp.textContent='¡Copiado!';}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cp.textContent='¡Copiado!';}catch(_){cp.textContent='No se pudo copiar';}ta.remove();}
     setTimeout(()=>cp.textContent='Copiar para WhatsApp',1800); };
 }
@@ -2466,8 +2466,15 @@ async function apiGet(k){
 }
 async function apiPut(k, admin, payload){
   const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({k, admin, payload})});
-  return r.json();
+  const j = await r.json();
+  /* registro liviano de cuándo se actualizó cada cosa (para las alertas del centro de carga, sin bajar todo) */
+  if (j && j.ok && k !== "estado" && !/^(ger|gcl|gsk)_\d/.test(k)){
+    try { await estLoad(); EST[k] = (payload && payload.updated) || new Date().toISOString();
+      await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({k:"estado", admin, payload:Object.assign(await sealData(EST), {updated:new Date().toISOString()})})}); } catch(e){ console.error(e); } }
+  return j;
 }
+let EST = null;
+async function estLoad(force){ if (EST && !force) return EST; try { const p = await apiGet("estado"); EST = Object.assign(EST || {}, p && p.data ? await openData(p) : {}); } catch(e){ EST = EST || {}; } return EST; }
 
 /* ===== Grillas ===== */
 const FRECS = {"LU · JU":["LUN","JUE"], "MA · VI":["MAR","VIE"], "MI · SA":["MIE","SAB"]};
@@ -5319,11 +5326,14 @@ function cgVencido(up, rule){
 }
 async function cgEstado(silent){
   if (!silent) $("cgEst").innerHTML = `<p class="hint">Cargando…</p>`;
-  const r = await Promise.all(CG_EST.map(([k]) => apiGet(k).catch(() => null)));
+  const est = await estLoad(true);
+  /* lo que todavía no está en el registro se averigua una sola vez (solo con el centro abierto) y queda anotado para la próxima carga */
+  const r = await Promise.all(CG_EST.map(async ([k]) => { if (est[k]) return {data:1, updated:est[k]}; if (silent) return Object.keys(est).length ? null : {nr:1};
+    try { const p = await apiGet(k); if (p && p.data && p.updated) EST[k] = p.updated; return p; } catch(e){ return null; } }));
   const meses = GER.idx ? Object.keys(GER.idx.m).sort() : [], cym = curYM();
   const falta = [];
   const rows = CG_EST.map(([k, l, rule, cada], i) => { const p = r[i], up = p && p.data && p.updated;
-    let venc = cgVencido(up, rule), extra = "";
+    let venc = p && p.nr ? false : cgVencido(up, rule), extra = "";
     if (k === "ger_idx" && meses.length){ extra = meses.map(x => ymLabel(x) + (gFull(x, GER.idx.m[x].d) ? "" : " al " + pad2(GER.idx.m[x].d))).join(", ");
       const prev = (() => { const y = +cym.slice(0, 4), m = +cym.slice(5) - 1; return m ? y + "-" + pad2(m) : (y - 1) + "-12"; })();
       if (GER.idx.m[prev] && !gFull(prev, GER.idx.m[prev].d) && new Date().getDate() > 1){ venc = true; extra += " · falta cerrar " + ymLabel(prev); } }
