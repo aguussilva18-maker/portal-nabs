@@ -589,7 +589,12 @@ td.hb{white-space:nowrap}
 .fi .dots{display:flex;gap:3px;flex:none}.fi .dots i{font:800 9.5px var(--body);font-style:normal;padding:2px 5px;border-radius:6px}.fi .dots .y{background:rgba(126,224,129,.2);color:#7ee081}.fi .dots .x{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}.fi .dots .yb{background:rgba(245,166,35,.25);color:#f5a623}
 .fi .facts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.fi .facts .fbtn{flex:1;text-align:center;padding:12px}
 /* frescura · riesgo por rotación */
+.fr-grid.rr-mode{display:block!important;columns:auto!important;column-count:auto!important}
 .rr{grid-column:1/-1;display:grid;gap:10px}
+.rr-tw{overflow-x:auto}.rr-tb{width:100%;border-collapse:collapse;font-size:12.5px}.rr-tb th{text-align:left;font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:7px 8px;border-bottom:1px solid rgba(127,127,127,.35);white-space:nowrap}
+.rr-tb td{text-align:left;padding:8px;border-bottom:1px solid rgba(127,127,127,.18);vertical-align:top}.rr-tb td small{display:block;opacity:.7;font-size:10.5px;margin-top:2px}.rr-tb .r{text-align:right!important;white-space:nowrap}.rr-tb td:last-child{min-width:210px}.rr-tb .c{opacity:.75;white-space:nowrap}
+.rr-tb tr.r td:first-child{box-shadow:inset 4px 0 0 #ff4d6d}.rr-tb tr.y td:first-child{box-shadow:inset 4px 0 0 #ffc93c}.rr-tb .neg{color:#ff4d6d;font-weight:900}.rr-tb .acc{font-weight:900;color:#ff8f3c}.rr-tb .nd{color:#1e9fd9;font-size:15px}
+
 .rr-ch{display:flex;gap:6px;flex-wrap:wrap}
 .rr-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rr-k>div{border-radius:14px;padding:10px 12px;border:1px solid var(--line,rgba(127,127,127,.25))}
 .rr-k span{display:block;font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.7}.rr-k b{font:900 24px var(--display)}.rr-k small{display:block;font-size:11px;opacity:.75}
@@ -729,7 +734,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 54 · 04/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 55 · 04/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -3233,6 +3238,7 @@ function frRender(){
   $("fUpd").textContent = "Stock al " + fdate(D.fecha) + " · actualizado " + fmtDate(FRV.updated);
   $("fBody").hidden = false; $("fEmpty").hidden = true;
   $("fTabs").innerHTML = `<button class="tab${FRV.tab==="fr"?" on":""}" data-t="fr">Frescura<b>${D.rows.length}</b></button><button class="tab${FRV.tab==="fa"?" on":""}" data-t="fa">Faltantes de stock<b>${D.faltantes.length}</b></button><button class="tab${FRV.tab==="rr"?" on":""}" data-t="rr">⚠ Riesgo por rotación</button>`;
+  $("fGrid").className = "fr-grid" + (FRV.tab === "rr" ? " rr-mode" : "");
   if (FRV.tab === "rr") return frRiesgoRender(D);
   document.querySelector("#vFr .fr-leg").hidden = FRV.tab !== "fr";
   $("fHead").innerHTML = `<b>${FRV.tab === "fr" ? "CONTROL DE VENCIMIENTOS DE LOTE" : "FALTANTES DE STOCK"}</b><span>Actualizado al <strong>${fdate(D.fecha)}</strong></span>`;
@@ -5183,13 +5189,14 @@ function frRiesgoRender(D){
   $("fGrid").innerHTML = `<div class="rr">
     <div class="rr-ch">${[["", "Todos"], ["u", "🥤 UNG"], ["a", "💧 Aguas"]].map(([k, l]) => `<button type="button" class="chip${f === k ? " on" : ""}" data-rf="${k}">${l}</button>`).join("")}</div>
     <div class="rr-k"><div class="r"><span>Lotes en riesgo</span><b>${nR.length}</b><small>${fmtN(sob)} btos sobran</small></div><div class="y"><span>Llegan justo</span><b>${risk.length - nR.length}</b><small>menos de 5 días de margen</small></div><div class="n"><span>No retirar</span><b>${nr.length}</b><small>SKUs con +${RR_DIAS} días</small></div></div>
-    <h3 class="rr-h">🔴 No se venden antes del prebloqueo</h3><p class="rr-p">Stock del lote ÷ lo que se vende por día (${R.dias} días de venta). Prebloqueo = ${RR_PREB} días antes del vencimiento.</p>
-    <div class="rr-g">${risk.length ? risk.map(x => `<div class="rr-c ${x.est}"><div class="rr-tt"><b>${esc(x.r.desc)}</b>${tag(x.r)}</div>
-      <div class="rr-n"><div>Stock lote<b>${fmtN(x.bu)}</b></div><div>Vende/día<b>${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)}</b></div><div>Se termina<b class="${x.est === "r" ? "bad" : ""}">${isFinite(x.dv) ? "en " + dd(x.dv) : "sin venta"}</b></div><div>Prebloqueo<b>${pre(x)}</b></div></div>
-      ${x.est === "r" && isFinite(x.dv) && x.dpre > 0 ? `<div class="rr-tl"><i></i><em style="left:${Math.min(98, x.dpre / x.dv * 100)}%"></em></div><div class="rr-lg"><span>hoy</span><span>▲ prebloqueo (${x.dpre} d)</span><span>${Math.round(x.dv)} d</span></div>` : ""}
-      <div class="rr-a">${x.est === "r" ? `Sobran ${fmtN(x.sob)} btos → ${x.v < 0.2 ? "casi no rota: sumarlo a combo o PM" : "empujar en K+T, combos y DROP esta semana"}` : `Llega justo (${Math.round(x.dpre - x.dv)} días de margen) → no frenar la venta`}</div></div>`).join("") : `<div class="fr-empty">¡Ningún lote en riesgo! Todo se vende antes del prebloqueo.</div>`}</div>
-    <h3 class="rr-h">⛔ No retirar por ahora</h3><p class="rr-p">El stock cubre más de ${RR_DIAS} días de venta. Esperar a que baje antes de pedir a planta.</p>
-    <div class="rr-g">${nr.map(x => `<div class="rr-c n rr-nr"><div><b>${esc(x.r.desc)}</b><small>${fmtN(x.tot)} btos · vende ${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)}/día</small></div><div class="rr-d">${isFinite(x.cob) ? Math.round(x.cob) : "∞"}<small>días</small></div></div>`).join("") || `<div class="fr-empty">Nada para frenar: ningún SKU pasa los ${RR_DIAS} días.</div>`}</div></div>`;
+    <h3 class="rr-h">🔴 RIESGO · no se venden antes del prebloqueo</h3><p class="rr-p">Venta diaria de ${R.yms.map(fiMes).join(" y ")} (${R.dias} días de venta). Prebloqueo = ${RR_PREB} días antes del vencimiento.</p>
+    ${risk.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th>Vto. lote</th><th class="r">Stock</th><th class="r">Días de venta</th><th class="r">Diferencia</th><th>Cuánto acelerar</th></tr></thead><tbody>${risk.map(x => {
+      const dv = isFinite(x.dv) ? Math.round(x.dv) : null, dif = dv === null ? null : x.dpre - dv, hab = Math.max(1, x.dpre) * 6 / 7, nec = x.cum / hab, pct = x.v > 0 ? Math.round((nec / x.v - 1) * 100) : null;
+      const vto = new Date(x.dt), fv = vto.getDate() + "/" + (vto.getMonth() + 1) + "/" + String(vto.getFullYear()).slice(2);
+      return `<tr class="${x.est}"><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td>${fv}<small>prebloqueo ${pre(x)} (en ${Math.max(0, x.dpre)} d)</small></td><td class="r">${fmtN(x.bu)} btos</td><td class="r">${dv === null ? "sin venta" : dv + " d"}</td><td class="r ${dif !== null && dif < 0 ? "neg" : ""}">${dif === null ? "—" : (dif > 0 ? "+" : "") + dif + " d"}</td>
+        <td>${x.dpre <= 0 ? "<b>Ya está en prebloqueo</b>" : `de <b>${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)}</b> a <b>${fiB(nec)}</b> btos/día${pct !== null ? ` <span class="acc">+${fmtN(pct)}%</span>` : ""}`}<small>${x.est === "r" ? `si no, sobran ${fmtN(x.sob)} btos` : "llega justo"}</small></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="fr-empty">¡Ningún lote en riesgo! Todo se vende antes del prebloqueo.</div>`}
+    <h3 class="rr-h">⛔ NO RETIRAR POR AHORA</h3><p class="rr-p">El stock cubre más de ${RR_DIAS} días de venta: esperar a que baje antes de pedir a planta.</p>
+    ${nr.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th class="r">Stock</th><th class="r">Vende por día</th><th class="r">Días de stock</th></tr></thead><tbody>${nr.map(x => `<tr><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td class="r">${fmtN(x.tot)} btos</td><td class="r">${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)} btos</td><td class="r"><b class="nd">${isFinite(x.cob) ? Math.round(x.cob) : "sin venta"}</b></td></tr>`).join("")}</tbody></table></div>` : `<div class="fr-empty">Nada para frenar: ningún SKU pasa los ${RR_DIAS} días.</div>`}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rf]"); if (!b) return; FRV.rf = b.dataset.rf; frRender(); });
 
