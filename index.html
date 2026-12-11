@@ -589,6 +589,15 @@ td.hb{white-space:nowrap}
 .fi .dots{display:flex;gap:3px;flex:none}.fi .dots i{font:800 9.5px var(--body);font-style:normal;padding:2px 5px;border-radius:6px}.fi .dots .y{background:rgba(126,224,129,.2);color:#7ee081}.fi .dots .x{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}.fi .dots .yb{background:rgba(245,166,35,.25);color:#f5a623}
 .fi .facts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.fi .facts .fbtn{flex:1;text-align:center;padding:12px}
 /* frescura · riesgo por rotación */
+
+.fq{display:grid;gap:10px;margin:0 0 14px}.fq-g{border-radius:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.14)}
+.fq-g h3{margin:0 0 8px;font:900 15px var(--display);letter-spacing:.03em}.fq-g.okk{background:rgba(46,170,90,.14);border-color:rgba(46,170,90,.5)}.fq-g.okk h3{margin:0;color:#7ee081}
+.fq-g.hoy{background:linear-gradient(120deg,rgba(255,77,109,.28),rgba(255,77,109,.08));border-color:rgba(255,77,109,.7)}.fq-g.hoy h3{color:#ff8fa3}
+.fq-g.man{background:rgba(255,201,60,.14);border-color:rgba(255,201,60,.6)}.fq-g.man h3{color:#ffc93c}.fq-g.sem{background:rgba(56,200,255,.08);border-color:rgba(56,200,255,.4)}.fq-g.sem h3{color:#38c8ff}
+.fq-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.fq-c{background:rgba(10,20,48,.55);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
+.fq-c b{font-size:13px;line-height:1.25}.fq-c span{font-size:11.5px;opacity:.75}.fq-c em{font-style:normal;font-weight:800;font-size:12px;color:#ffc93c}.fq-c em u{text-decoration:none;color:#38c8ff}
+.fq-w{border-radius:12px;padding:9px 12px;background:rgba(255,201,60,.16);border:1px solid rgba(255,201,60,.6);font-size:12.5px;font-weight:700;color:#ffc93c}
+.fq-n{display:block;font-size:11px;opacity:.65}.fq.ok{border-radius:14px;padding:10px 14px;background:rgba(46,170,90,.14);border:1px solid rgba(46,170,90,.5)}.fq.ok b{color:#7ee081}.fq.ok small{display:block;opacity:.7;font-size:11px}
 .fr-grid.rr-mode{display:block!important;columns:auto!important;column-count:auto!important}
 .rr{grid-column:1/-1;display:grid;gap:10px}
 .rr-tw{overflow-x:auto}.rr-tb{width:100%;border-collapse:collapse;font-size:12.5px}.rr-tb th{text-align:left;font:800 10px var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:7px 8px;border-bottom:1px solid rgba(127,127,127,.35);white-space:nowrap}
@@ -734,7 +743,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 56 · 08/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 58 · 11/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -853,7 +862,7 @@ td.hb{white-space:nowrap}
     <div id="fBody">
       <div class="tabs" id="fTabs" role="tablist"></div>
       <div class="acts"><span class="fr-leg"><i></i> Menos de 60 días para vencer</span><button class="act" id="fCopy">📋 Copiar imagen</button></div>
-      <div id="fSnap"><div class="fr-head" id="fHead"></div><div class="fr-grid" id="fGrid"></div></div>
+      <div id="frQ"></div><div id="fSnap"><div class="fr-head" id="fHead"></div><div class="fr-grid" id="fGrid"></div></div>
     </div>
     <div class="empty" id="fEmpty" hidden></div>
   </section>
@@ -3316,8 +3325,10 @@ function frRender(){
   const D0 = FRV.data, D = Object.assign({}, D0, {rows:D0.rows.map(frFix), faltantes:D0.faltantes.map(frFix)});
   $("fUpd").textContent = "Stock al " + fdate(D.fecha) + " · actualizado " + fmtDate(FRV.updated);
   $("fBody").hidden = false; $("fEmpty").hidden = true;
-  $("fTabs").innerHTML = `<button class="tab${FRV.tab==="fr"?" on":""}" data-t="fr">Frescura<b>${D.rows.length}</b></button><button class="tab${FRV.tab==="fa"?" on":""}" data-t="fa">Faltantes de stock<b>${D.faltantes.length}</b></button><button class="tab${FRV.tab==="rr"?" on":""}" data-t="rr">⚠ Riesgo por rotación</button>`;
+  $("fTabs").innerHTML = `<button class="tab${FRV.tab==="fr"?" on":""}" data-t="fr">Frescura<b>${D.rows.length}</b></button><button class="tab${FRV.tab==="fa"?" on":""}" data-t="fa">Faltantes de stock<b>${D.faltantes.length}</b></button><button class="tab${FRV.tab==="rr"?" on":""}" data-t="rr">⚠ Quiebre y riesgo</button>`;
   $("fGrid").className = "fr-grid" + (FRV.tab === "rr" ? " rr-mode" : "");
+  if (FRV.rot === undefined){ FRV.rot = null; apiGet("rot").then(async p => { FRV.rot = p && p.data ? Object.assign(await openData(p), {up:p.updated}) : null; if (FRV.rot) frRender(); }).catch(() => {}); }
+  $("frQ").innerHTML = frQBanner(D);
   if (FRV.tab === "rr") return frRiesgoRender(D);
   document.querySelector("#vFr .fr-leg").hidden = FRV.tab !== "fr";
   $("fHead").innerHTML = `<b>${FRV.tab === "fr" ? "CONTROL DE VENCIMIENTOS DE LOTE" : "FALTANTES DE STOCK"}</b><span>Actualizado al <strong>${fdate(D.fecha)}</strong></span>`;
@@ -4239,7 +4250,7 @@ function gerDate(v){
   return null;
 }
 const gnum = v => typeof v === "number" ? v : (s => s.includes(",") ? parseFloat(s.replace(/\./g, "").replace(",", ".")) : parseFloat(s))(String(v ?? "").trim()) || 0;
-function gerNewB(ym){ return {ym, dm:{mesa:new Map(), fdv:new Map(), canal:new Map(), pk:new Map(), sku:new Map()}, dims:{mesa:[], fdv:[], canal:[], pk:[], sku:[]}, cube:new Map(), cl:new Map(), skc:new Map(), cs:new Map(), cd:new Map(), d:0, n:0, files:new Set()}; }
+function gerNewB(ym){ return {ym, dm:{mesa:new Map(), fdv:new Map(), canal:new Map(), pk:new Map(), sku:new Map()}, dims:{mesa:[], fdv:[], canal:[], pk:[], sku:[]}, cube:new Map(), cl:new Map(), skc:new Map(), cs:new Map(), cd:new Map(), sd:new Map(), d:0, n:0, files:new Set()}; }
 function gerIx(b, k, key, val){ let i = b.dm[k].get(key); if (i === undefined){ i = b.dims[k].length; b.dims[k].push(val ?? key); b.dm[k].set(key, i); } return i; }
 function gerParse(aoa, B, fname){
   const hi = headerAt(aoa, "Código Cliente");
@@ -4271,6 +4282,7 @@ function gerParse(aoa, B, fname){
     const sk = si + "," + ci; let z = b.skc.get(sk); if (!z){ z = [si, ci, 0, 0, 0, 0]; b.skc.set(sk, z); }
     z[2] += bu; z[3] += hl; z[4] += fin; z[5] += pn;
     let cm = b.cs.get(cli); if (!cm){ cm = new Map(); b.cs.set(cli, cm); } cm.set(si, (cm.get(si) || 0) + bu);
+    if (un === "UNG" || un === "AGUAS ECO"){ let sm = b.sd.get(si); if (!sm){ sm = new Map(); b.sd.set(si, sm); } sm.set(d, (sm.get(d) || 0) + bu); }
     { const ui = un === "UNG" ? 0 : /^CERVEZA/.test(un) ? 1 : un === "AGUAS ECO" ? 2 : -1;
       if (ui >= 0){ let dm = b.cd.get(cli); if (!dm){ dm = new Map(); b.cd.set(cli, dm); } let dd = dm.get(d); if (!dd){ dd = [0, 0, 0, 0, 0, 0]; dm.set(d, dd); } dd[ui] += hl; dd[ui + 3] += bu; } }
     /* CCC y TBD como la tabla dinámica de Agustina: cuenta toda fila con importe (deja afuera lo bonificado/sin cargo, importe 0) */
@@ -4297,6 +4309,7 @@ function gerFinal(b){
   const gs = {v:1, ym:b.ym, d:b.d, sku:b.dims.sku, canal:b.dims.canal, pk:b.dims.pk,
     t:[...b.skc.values()].map(z => [z[0], z[1], R(z[2], 100), R(z[3], 1e4), Math.round(z[4]), Math.round(z[5])]),
     cs:[...b.cs.entries()].map(([cli, m]) => [cli, [...m.entries()].filter(x => x[1] > 0).flatMap(x => [x[0], R(x[1], 100)])]),
+    sd:[...b.sd.entries()].map(([si, m]) => [si, [...m.entries()].flatMap(x => [x[0], R(x[1], 100)])]),
     cd:[...b.cd.entries()].map(([cli, m]) => [cli, [...m.entries()].filter(x => x[1].some(v => v > 0)).sort((x, y) => x[0] - y[0]).flatMap(([d, a]) => [d, ...a.map(v => R(v, 1e3))])])};
   return {md:{v:2, ym:b.ym, d:b.d, dims, c}, gc:{v:2, ym:b.ym, dims:{...dims, sku:b.dims.sku}, cl}, ie:{v:2, d:b.d, n:b.n, t, files:[...b.files]}, gs};
 }
@@ -5233,7 +5246,7 @@ function alertMsg(t){ $("mapaUpd").textContent = t; }
 /* ===== Rotación para frescura: se publica sola al subir la base plana en el gerencial ===== */
 async function publishRot(admin, gc, idx){
   const yms = Object.keys(idx.m).sort().reverse().slice(0, 2); if (!yms.length) return;
-  const v = {}, U = new Set(); let dias = 0; const used = [];
+  const v = {}, U = new Set(), dd = {}; let dias = 0, last = ""; const used = [];
   for (const ym of yms){
     let gs = FRESH_GS[ym];
     if (!gs){ const p = await apiGet(gsKey(ym)); if (!p || !p.data) continue; gs = await openData(p, gc); }
@@ -5241,20 +5254,69 @@ async function publishRot(admin, gc, idx){
     dias += habiles(ym, gFull(ym, gs.d) ? daysIn(ym) : gs.d); used.push(ym);
     gs.t.forEach(z => { const s = gs.sku[z[0]], p = gs.pk[s[2]] || [], un = p[2]; if (un !== "UNG" && un !== "AGUAS ECO") return; v[s[0]] = (v[s[0]] || 0) + z[2]; });
     gs.sku.forEach(s => { const un = (gs.pk[s[2]] || [])[2]; if (un === "UNG" || un === "AGUAS ECO") U.add(String(s[0])); });
+    if (gs.sd){ const l = ym + "-" + pad2(gs.d); if (l > last) last = l;
+      gs.sd.forEach(([si, fl]) => { const code = String(gs.sku[si][0]), o = dd[code] || (dd[code] = {}); for (let i = 0; i < fl.length; i += 2) o[ym + "-" + pad2(fl[i])] = fl[i + 1]; }); }
   }
   if (!dias) return;
   for (const k in v) v[k] = Math.round(v[k] / dias * 100) / 100;
-  await apiPut("rot", admin, Object.assign(await sealData({yms:used, dias, v, u:[...U]}), {updated:new Date().toISOString()}));
+  await apiPut("rot", admin, Object.assign(await sealData({yms:used, dias, v, u:[...U], dd, last}), {updated:new Date().toISOString()}));
   FRV.rot = undefined;
 }
+/* ===== Frescura · quiebre: stock de la frescura − venta real día por día (base plana) − promedio de los días sin base ===== */
+const FQ_DS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const fqYmd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+function frQCalc(D, f){
+  const R = FRV.rot; if (!R) return null;
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const s0 = new Date(D.fecha); s0.setHours(0, 0, 0, 0); const sYmd = fqYmd(s0);
+  const last = R.dd && R.last ? R.last : "", useReal = last && last > sYmd;
+  const ref = useReal ? new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8, 10)) : s0;
+  let habSin = 0; for (let d = new Date(ref); ; ){ d.setDate(d.getDate() + 1); if (d >= hoy) break; if (d.getDay() !== 0) habSin++; }
+  const masHab = n => { const d = new Date(hoy); let k = 0; while (k < n){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0) k++; } return d; };
+  const out = [];
+  D.rows.forEach(r => {
+    const ag = r.cat === "Aguas Eco"; if (f === "u" && ag) return; if (f === "a" && !ag) return;
+    if (RR_BEER.test(r.desc) || (R.u && !R.u.includes(r.cod) && !R.v[r.cod])) return;
+    const v = R.v[r.cod] || 0, lots = r.lt && r.lt.length ? r.lt : [[String(r.vto).slice(0, 10), r.tot || 0]], tot = lots.reduce((a, x) => a + x[1], 0);
+    if (!(v > 0) || !(tot > 0)) return;
+    let real = 0; if (useReal){ const o = R.dd[r.cod] || {}; for (const k in o) if (k > sYmd && k <= last) real += o[k]; }
+    const ahora = tot - real - v * habSin, dq = ahora / v;
+    if (dq >= RR_Q) return;
+    const cuando = dq < 1 ? "hoy" : dq < 2 ? "mañana" : "semana", fecha = dq < 1 ? hoy : masHab(Math.floor(dq));
+    out.push({r, tot, real, ahora, v, dq, cuando, fecha, pedir:Math.max(0, Math.ceil(v * 7 - Math.max(0, ahora)))});
+  });
+  out.sort((a, b) => a.dq - b.dq);
+  return {list:out, useReal, last, habSin, sYmd};
+}
+function frQBanner(D){
+  const Q = frQCalc(D, ""); if (!Q) return "";
+  const g = k => Q.list.filter(x => x.cuando === k), H = g("hoy"), M = g("mañana"), S = g("semana");
+  const sh = d => String(d).replace(/\s+(PET|CAN|X\d).*$/i, m => " " + m.trim()).slice(0, 42);
+  const chip = x => `<div class="fq-c"><b>${esc(sh(x.r.desc))}</b><span>${x.ahora <= 0 ? "ya sin stock" : "quedan ~" + fmtN(Math.round(x.ahora)) + " btos"} · vende ${fiB(x.v)}/día</span><em>Pedir ${fmtN(x.pedir)} btos</em></div>`;
+  const fd = d => FQ_DS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+  const ult = Q.last ? +Q.last.slice(8, 10) + "/" + +Q.last.slice(5, 7) : "";
+  if (!Q.list.length) return `<div class="fq ok"><b>✓ Ningún SKU se queda sin stock en los próximos ${RR_Q} días de venta</b><small>Stock de la frescura del ${fdate(D.fecha)}${Q.useReal ? " menos la venta real hasta el " + ult : ""}.</small></div>`;
+  const s0 = new Date(D.fecha); s0.setHours(0, 0, 0, 0); const hy = new Date(); hy.setHours(0, 0, 0, 0); let viejo = 0; for (let d = new Date(s0); ; ){ d.setDate(d.getDate() + 1); if (d > hy) break; if (d.getDay() !== 0) viejo++; }
+  const aviso = viejo > 3 ? `<div class="fq-w">⚠ La frescura es del ${fdate(D.fecha)} (${viejo} días de venta atrás): no sabe lo que entró de planta desde entonces, así que puede marcar quiebres que ya se repusieron. Con la frescura del día es exacto.</div>` : "";
+  return `<div class="fq">${aviso}
+    ${H.length ? `<div class="fq-g hoy"><h3>🚨 HOY TE QUEDÁS SIN STOCK DE</h3><div class="fq-l">${H.map(chip).join("")}</div></div>` : `<div class="fq-g okk"><h3>✓ Hoy no te quedás sin stock de nada</h3></div>`}
+    ${M.length ? `<div class="fq-g man"><h3>⚠ MAÑANA</h3><div class="fq-l">${M.map(chip).join("")}</div></div>` : ""}
+    ${S.length ? `<div class="fq-g sem"><h3>📅 EN LOS PRÓXIMOS DÍAS</h3><div class="fq-l">${S.map(x => chip(x).replace("<em>", `<em><u>${fd(x.fecha)}</u> · `)).join("")}</div></div>` : ""}
+    <small class="fq-n">Stock de la frescura del ${fdate(D.fecha)}${Q.useReal ? ` − venta real de la base plana hasta el ${ult}` : ""}${Q.habSin ? ` − venta promedio de ${Q.habSin} día${Q.habSin > 1 ? "s" : ""} sin base` : ""}. No cuenta lo que entró de planta después de la frescura.</small></div>`;
+}
 /* ===== Frescura · riesgo por rotación (solo UNG y Aguas) ===== */
-const RR_DIAS = 21, RR_PREB = 20, RR_BEER = /MICHELOB|STELLA|QUILMES|BRAHMA|CORONA|\bBUD\b|BUDWEISER|PATAGONIA|ANDES ORIGEN|BECK|HEINEKEN|LATON|PORRON|\bKEG\b|GOOSE|CERVEZA/i;
+const RR_DIAS = 21, RR_PREB = 20, RR_Q = 5, RR_BEER = /MICHELOB|STELLA|QUILMES|BRAHMA|CORONA|\bBUD\b|BUDWEISER|PATAGONIA|ANDES ORIGEN|BECK|HEINEKEN|LATON|PORRON|\bKEG\b|GOOSE|CERVEZA/i;
 function frRiesgoRender(D){
   document.querySelector("#vFr .fr-leg").hidden = true;
   const R = FRV.rot;
-  $("fHead").innerHTML = `<b>RIESGO POR ROTACIÓN</b><span>Stock al <strong>${fdate(D.fecha)}</strong>${R ? ` · venta de ${R.yms.map(fiMes).join(" y ")}${R.up ? " (base " + fmtDate(R.up) + ")" : ""}` : ""}</span>`;
+  $("fHead").innerHTML = `<b>QUIEBRE Y RIESGO POR ROTACIÓN</b><span>Stock al <strong>${fdate(D.fecha)}</strong>${R ? ` · venta de ${R.yms.map(fiMes).join(" y ")}${R.up ? " (base " + fmtDate(R.up) + ")" : ""}` : ""}</span>`;
   if (!R){ $("fGrid").innerHTML = `<div class="fr-empty">Para calcular la rotación subí la base plana en el <b>Tablero gerencial</b> (⬆ Actualizar). Se toma sola desde ahí.</div>`; return; }
-  const f0 = new Date(D.fecha), risk = [], nr = [], f = FRV.rf || "";
+  const f0 = new Date(D.fecha), risk = [], nr = [], qb = [], f = FRV.rf || "";
+  /* días de venta (lun a sáb) entre la foto de stock y hoy: lo que ya se vendió desde entonces */
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const d0 = new Date(f0); d0.setHours(0, 0, 0, 0);
+  let habPas = 0; for (let d = new Date(d0); d < hoy; ){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d <= hoy) habPas++; }
+  const masHab = n => { const d = new Date(hoy); let k = 0; while (k < n){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0) k++; } return d; };
+  const DSEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
   D.rows.forEach(r => {
     const ag = r.cat === "Aguas Eco"; if (f === "u" && ag) return; if (f === "a" && !ag) return;
     if (RR_BEER.test(r.desc) || (R.u && !R.u.includes(r.cod) && !R.v[r.cod])) return;
@@ -5267,14 +5329,20 @@ function frRiesgoRender(D){
       if (est) risk.push({r, dt, bu, v, dv, dpre, sob, est, cum}); });
     const tot = lots.reduce((s, x) => s + x[1], 0), cob = v > 0 ? tot / v : Infinity;
     if (tot > 0 && cob > RR_DIAS) nr.push({r, tot, v, cob});
+
   });
+  { const Q = frQCalc(D, f); (Q ? Q.list : []).forEach(x => qb.push(x)); }
+  const qCuando = x => x.ahora <= 0 ? `<b class="neg">Ya sin stock</b><small>estimado</small>` : x.cuando === "hoy" ? `<b class="neg">Hoy</b>` : x.cuando === "mañana" ? `<b class="neg">Mañana</b>` : `<b>${DSEM[x.fecha.getDay()] + " " + x.fecha.getDate() + "/" + (x.fecha.getMonth() + 1)}</b>`;
+  const qN = qb.filter(x => x.dq < 2).length;
   risk.sort((a, b) => (a.est === b.est ? b.sob - a.sob : a.est === "r" ? -1 : 1)); nr.sort((a, b) => b.cob - a.cob);
   const nR = risk.filter(x => x.est === "r"), sob = nR.reduce((s, x) => s + x.sob, 0), fd = s => { const p = String(s).slice(0, 10).split("-"); return +p[2] + "/" + +p[1]; };
   const dd = n => isFinite(n) ? Math.round(n) + " d" : "sin venta", tag = r => r.cat === "Aguas Eco" ? `<span class="rr-t ag">AGUAS</span>` : `<span class="rr-t ung">UNG</span>`;
   const pre = x => { const d = new Date(x.dt); d.setDate(d.getDate() - RR_PREB); return d.getDate() + "/" + (d.getMonth() + 1); };
   $("fGrid").innerHTML = `<div class="rr">
     <div class="rr-ch">${[["", "Todos"], ["u", "🥤 UNG"], ["a", "💧 Aguas"]].map(([k, l]) => `<button type="button" class="chip${f === k ? " on" : ""}" data-rf="${k}">${l}</button>`).join("")}</div>
-    <div class="rr-k"><div class="r"><span>Lotes en riesgo</span><b>${nR.length}</b><small>${fmtN(sob)} btos sobran</small></div><div class="y"><span>Llegan justo</span><b>${risk.length - nR.length}</b><small>menos de 5 días de margen</small></div><div class="n"><span>No retirar</span><b>${nr.length}</b><small>SKUs con +${RR_DIAS} días</small></div></div>
+    <div class="rr-k" style="grid-template-columns:repeat(4,1fr)"><div class="r"><span>Se quedan sin stock</span><b>${qN}</b><small>hoy o mañana · ${qb.length} en ${RR_Q} días</small></div><div class="r"><span>Lotes en riesgo</span><b>${nR.length}</b><small>${fmtN(sob)} btos sobran</small></div><div class="y"><span>Llegan justo</span><b>${risk.length - nR.length}</b><small>menos de 5 días de margen</small></div><div class="n"><span>No retirar</span><b>${nr.length}</b><small>SKUs con +${RR_DIAS} días</small></div></div>
+    <h3 class="rr-h">⚠ SE QUEDA SIN STOCK · próximos ${RR_Q} días de venta</h3><p class="rr-p">Stock de la frescura menos la venta real de la base plana desde ese día, ÷ lo que se vende por día.${habPas > 2 ? ` <b style="color:#ff4d6d">⚠ La frescura tiene ${habPas} días de venta: no cuenta lo que entró de planta.</b>` : ""}</p>
+    ${qb.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th class="r">Stock al ${fdate(D.fecha)}</th><th class="r">Vendido desde</th><th class="r">Hoy (estimado)</th><th class="r">Vende por día</th><th class="r">Alcanza para</th><th>Se queda sin stock</th><th class="r">Pedir para 7 días</th></tr></thead><tbody>${qb.map(x => `<tr class="${x.dq < 2 ? "r" : "y"}"><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td class="r">${fmtN(x.tot)} btos</td><td class="r">${fmtN(Math.round(x.real))} btos</td><td class="r">${fmtN(Math.max(0, Math.round(x.ahora)))} btos</td><td class="r">${fiB(x.v)} btos</td><td class="r">${x.ahora <= 0 ? "—" : (x.dq < 1 ? "menos de 1 día" : (Math.round(x.dq * 10) / 10).toLocaleString("es-AR") + " días")}</td><td>${qCuando(x)}</td><td class="r"><b>${fmtN(x.pedir)} btos</b></td></tr>`).join("")}</tbody></table></div>` : `<div class="fr-empty">Ningún SKU se queda sin stock en los próximos ${RR_Q} días de venta.</div>`}
     <h3 class="rr-h">🔴 RIESGO · no se venden antes del prebloqueo</h3><p class="rr-p">Venta diaria de ${R.yms.map(fiMes).join(" y ")} (${R.dias} días de venta). Prebloqueo = ${RR_PREB} días antes del vencimiento.</p>
     ${risk.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th>Vto. lote</th><th class="r">Stock</th><th class="r">Días de venta</th><th class="r">Diferencia</th><th>Cuánto acelerar</th></tr></thead><tbody>${risk.map(x => {
       const dv = isFinite(x.dv) ? Math.round(x.dv) : null, dif = dv === null ? null : x.dpre - dv, hab = Math.max(1, x.dpre) * 6 / 7, nec = x.cum / hab, pct = x.v > 0 ? Math.round((nec / x.v - 1) * 100) : null;
