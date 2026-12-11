@@ -563,7 +563,7 @@ td.hb{white-space:nowrap}
 .fi .fhd p{margin:0;font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.45}.fi .fhd p b{color:#fff}
 .fi .fgps{font:800 10.5px var(--body);background:rgba(126,224,129,.18);color:#7ee081;border:1px solid rgba(126,224,129,.5);border-radius:999px;padding:2px 8px}
 .fi .fbd{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.fi .b{font:800 10.5px var(--body);padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07)}
-.fi .b.as{background:rgba(56,200,255,.18);color:#38c8ff}.fi .b.pm{background:rgba(126,224,129,.16);color:#7ee081}.fi .b.eq{background:rgba(255,201,60,.16);color:#ffc93c}
+.fi .b.as{background:rgba(56,200,255,.18);color:#38c8ff}.fi .b.pm{background:rgba(126,224,129,.16);color:#7ee081}.fi .b.eq{background:rgba(255,201,60,.16);color:#ffc93c}.fi .b.dr{background:rgba(255,77,109,.16);color:#ff8fa3}
 .fi .fh{font:900 13px var(--display);letter-spacing:.03em;margin:16px 2px 8px;color:#fff}.fi .fh small{font:700 11px var(--body);color:rgba(255,255,255,.6);margin-left:6px}
 .fi .femp{display:grid;gap:8px}
 .fi .fu{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 12px}
@@ -625,6 +625,14 @@ td.hb{white-space:nowrap}
 .cg-row small{display:block;opacity:.75;font-size:11.5px;margin-top:2px}.cg-row.ok{border-color:rgba(46,170,90,.6)}.cg-row.bad{border-color:rgba(255,77,109,.7)}.cg-ic{font-weight:900;text-align:center}
 .cg-row.ok .cg-ic{color:#2eaa5a}.cg-row.bad .cg-ic{color:#ff4d6d}
 .cg-alert{border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:8px}.cg-alert:empty{display:none}.cg-alert.bad{background:rgba(255,77,109,.14);border:1px solid rgba(255,77,109,.6)}.cg-alert.ok{background:rgba(46,170,90,.14);border:1px solid rgba(46,170,90,.6);font-weight:800}
+
+.cg-r{display:grid;grid-template-columns:230px 120px 1fr;gap:10px;align-items:center;padding:9px 10px;border:1px solid rgba(127,127,127,.25);border-radius:12px;margin-bottom:6px;font-size:12.5px}
+.cg-r .f b{font-size:13px}.cg-r .f small{display:block;opacity:.65;font-size:11px}.cg-r .w b{font-size:12.5px}.cg-r .w .ok{color:#2eaa5a}.cg-r .w .warn{color:#e0a400}.cg-r .w .no{color:#ff4d6d}
+.cg-r .to{display:flex;flex-wrap:wrap;gap:4px}.cg-r .to span{font:700 10.5px var(--body);padding:2px 8px;border-radius:999px;background:rgba(56,200,255,.15);color:#1e9fd9;border:1px solid rgba(56,200,255,.35)}
+.cg-r .to span.g{background:rgba(255,201,60,.14);color:#c08a00;border-color:rgba(255,201,60,.45)}.cg-r .to span.fr{background:rgba(126,224,129,.15);color:#2f9a4a;border-color:rgba(126,224,129,.45)}
+.cg-r .h{grid-column:1/-1;font-size:11px;opacity:.7}.cg-r.venc{border-color:rgba(255,77,109,.6)}
+@media(max-width:700px){.cg-r{grid-template-columns:1fr}}
+.cg-alert.req{background:rgba(56,200,255,.12);border:1px solid rgba(56,200,255,.55)}
 .cg-e.venc span{color:#ff6b85;font-weight:700}.cg-warn{color:#ff8fa3!important;font-weight:800}
 .cg-est{display:grid;gap:4px;margin-top:8px}.cg-e{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.18);font-size:13px}.cg-e small{display:block;opacity:.7;font-size:11px}.cg-e b{white-space:nowrap}.cg-e b.no{opacity:.5;font-weight:600}
 .ger-lock{display:grid;place-items:center;padding:24px 0}
@@ -744,7 +752,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 59 · 11/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 62 · 11/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -2175,6 +2183,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
       <div class="sheet-head"><h2 id="cgTitle">⬆ Centro de carga</h2><button class="x" id="cgClose" aria-label="Cerrar">×</button></div>
       <div class="step">
         <div id="cgAlertTop" class="cg-alert" hidden></div>
+        <div id="cgReq" class="cg-alert req" hidden></div>
         <p class="hint">Elegí <b>todos los archivos juntos</b> (bases, frescura, Book, CHESS, PI, relevamiento, objetivos, punto de pedido, clientes.json, venta de combos, TACO). Cada uno se reconoce solo y va a su lugar.<br><b>No se borra nada:</b> cada archivo reemplaza solo su parte y lo que no subís queda como estaba. Las bases se suman por mes.</p>
         <input id="cgFiles" class="file" type="file" multiple accept=".xlsx,.xls,.xlsm,.csv,.json,.html,.htm">
         <div id="cgList" class="cg-list"></div>
@@ -2186,7 +2195,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
         <div class="msg" id="cgMsg"></div>
       </div>
       <div class="step">
-        <h3 class="fl" style="margin:0">ÚLTIMA ACTUALIZACIÓN DE CADA COSA</h3>
+        <h3 class="fl" style="margin:0">QUÉ ALIMENTA CADA ARCHIVO · ÚLTIMA ACTUALIZACIÓN</h3>
         <div id="cgAlert" class="cg-alert" hidden></div>
         <div id="cgEst" class="cg-est"></div>
       </div>
@@ -4818,6 +4827,7 @@ $("bkGo").addEventListener("click", async () => {
       const B = parseBook(XLSX.read(await fb.arrayBuffer(), {type:"array"}));
       if (!B.acc.length) throw new Error("No encontré acciones en la solapa Book Acciones");
       const mf = fb.name.match(/(\d{1,2})[._-](\d{1,2})[._-](\d{4})/), data = {acc:B.acc, fecha: mf ? mf[1].padStart(2, "0") + "/" + mf[2].padStart(2, "0") + "/" + mf[3] : ""};
+      try { const o = await apiGet("book_acc"); if (o && o.data){ const od = await openData(o); if (od.fecha !== data.fecha) await apiPut("book_prev", key, Object.assign(await sealData(od), {updated:o.updated})); } } catch(e){ console.error(e); }
       const res = await apiPut("book_acc", key, Object.assign(await sealData(data), stamp)); if (!res.ok) throw new Error(res.error || "No se pudo guardar el Book");
       PL.bk = data; done.push(`Book${data.fecha ? " " + data.fecha : ""}: ${fmtN(B.acc.length)} acciones`);
     }
@@ -4826,6 +4836,12 @@ $("bkGo").addEventListener("click", async () => {
       const precios = parseLista(XLSX.read(await fl.arrayBuffer(), {type:"array", cellDates:true}));
       const p = await apiGet("combos"), saved = p && p.data ? await openData(p) : {};
       if (saved.precios){ precios.perc = saved.precios.perc; precios.percIva = saved.precios.percIva; }
+      /* historial: guardo la lista anterior (compacta) para calcular aumentos sin volver a subirla */
+      try { const h = await apiGet("lp_hist"), H = h && h.data ? await openData(h) : {items:[]}, cp = P => { const o = {}; for (const c in P) o[c] = [P[c].pl || 0, P[c].f || 0, P[c].pnit || 0, P[c].ii || 0]; return o; };
+        const add = (pr, up) => { if (!pr || !pr.p) return; const fe = pr.fecha || (up || "").slice(0, 10); if (H.items.some(x => x.fecha === fe)) return; H.items.push({fecha:fe, p:cp(pr.p)}); };
+        add(saved.precios, p && p.updated); add(precios, stamp.updated);
+        H.items.sort((a, b) => lpKey(a.fecha).localeCompare(lpKey(b.fecha))); H.items = H.items.slice(-4);
+        await apiPut("lp_hist", key, Object.assign(await sealData(H), stamp)); } catch(e){ console.error(e); }
       const data = Object.assign({}, saved, {precios});
       const res = await apiPut("combos", key, Object.assign(await sealData(data), stamp)); if (!res.ok) throw new Error(res.error || "No se pudo guardar la lista");
       PL.lp = data; CB.data = null; done.push(`lista${precios.fecha ? " al " + precios.fecha : ""}: ${fmtN(Object.keys(precios.p).length)} SKUs`);
@@ -5089,7 +5105,7 @@ async function fichaLoad(force){
   const yms = Object.keys(GER.idx.m).sort().reverse().slice(0, 2); FI.yms = yms;
   const op = async (k, cred) => { try { const p = await apiGet(k); if (!p || !p.data) return null; return Object.assign(await openData(p, cred), {up:p.updated}); } catch(e){ return null; } };
   for (const ym of yms) if (!FI.gs[ym] || force){ const g = await op(gsKey(ym), GER.cred); if (g) FI.gs[ym] = Object.assign(fiPrep(g), {up:g.up}); }
-  [FI.cb, FI.cbv, FI.pml, FI.rel] = await Promise.all([op("combos"), op("cb_venta", GER.cred), op("pm_list"), op("pm_rel")]);
+  [FI.cb, FI.cbv, FI.pml, FI.rel, FI.drop] = await Promise.all([op("combos"), op("cb_venta", GER.cred), op("pm_list"), op("pm_rel"), op("drop")]);
   FI.ok = true;
 }
 const FI_UN = {U:"UNG", C:"CERVEZA", A:"AGUAS ECO"};
@@ -5210,7 +5226,7 @@ function fichaHTML(cod){
 
   return `<div class="fhd"><div class="c">${esc(cod)} · ${isAS ? "AUTOSERVICIO" : "K+T"} · ${fiFreq(r.dias)}${dHere}</div><h2>${esc(tc(r.nom))}</h2>
       <p>${r.dir ? esc(tc(r.dir)) + " · " : ""}${esc(tc(r.loc || ""))}<br>Promotor <b>${esc(tc(r.prom))}</b> · Mesa <b>${esc(tc(r.mesa))}</b></p>
-      <div class="fbd"><span class="b as">${isAS ? "AS" : "K+T"}</span>${pm ? `<span class="b pm">PM${pm.tier ? " Tier " + esc(pm.tier) : ""}</span>` : ""}${pmCz && !pm ? `<span class="b pm">PM cerveza</span>` : ""}${r.eq ? `<span class="b eq">${r.eq} EDF · ${esc(r.eqT)}</span>` : ""}</div></div>
+      <div class="fbd"><span class="b as">${isAS ? "AS" : "K+T"}</span>${pm ? `<span class="b pm">PM${pm.tier ? " Tier " + esc(pm.tier) : ""}</span>` : ""}${pmCz && !pm ? `<span class="b pm">PM cerveza</span>` : ""}${r.eq ? `<span class="b eq">${r.eq} EDF · ${esc(r.eqT)}</span>` : ""}${((FI.drop && FI.drop.listas) || []).filter(l => l.ids.includes(cod)).map(l => `<span class="b dr">${esc(/ALTO/i.test(l.nombre) ? "DROP ALTO" : "DROP BAJO")} ${esc(l.grupo)}</span>`).join("")}</div></div>
     <h3 class="fh">🏢 Qué le compra a la empresa <small>${fiMes(y0)} al ${dd}</small></h3><div class="femp">${emp}</div>
     <h3 class="fh">🧩 Combos del mes <small>canal ${chans.join("/")}</small></h3>${combosHTML}
     <h3 class="fh">💡 Qué ofrecerle hoy</h3><div class="fsug">${S.length ? S.map((x, i) => `<div class="fs"><span class="n">${i + 1}</span><div>${x[0]}<small>${x[1]}</small></div></div>`).join("") : `<p class="hint" style="margin:0">Sin sugerencias: ya tiene los combos de su canal o no compra los SKUs.</p>`}</div>
@@ -5276,6 +5292,24 @@ function fqPedir(x){ const need = Math.max(0, x.v * 7 - Math.max(0, x.ahora)), b
   const pal = Math.max(1, Math.ceil(need / bp)); return {pal, bp, bu:pal * bp, dias:Math.round((Math.max(0, x.ahora) + pal * bp) / x.v)}; }
 const fqPalTxt = p => `${p.pal} paleta${p.pal > 1 ? "s" : ""}`;
 const fqYmd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+/* lo vendido desde la foto de stock: venta real día por día (base plana) + promedio de los días que la base todavía no tiene */
+function frConsumo(D){
+  const R = FRV.rot; if (!R) return null;
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const s0 = new Date(D.fecha); s0.setHours(0, 0, 0, 0); const sYmd = fqYmd(s0);
+  const last = R.dd && R.last ? R.last : "", useReal = last && last > sYmd;
+  const ref = useReal ? new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8, 10)) : s0;
+  let habSin = 0; for (let d = new Date(ref); ; ){ d.setDate(d.getDate() + 1); if (d >= hoy) break; if (d.getDay() !== 0) habSin++; }
+  const cons = (code, v) => { let real = 0; if (useReal){ const o = R.dd[code] || {}; for (const k in o) if (k > sYmd && k <= last) real += o[k]; } return {real, tot:real + v * habSin}; };
+  return {cons, useReal, last, habSin, sYmd, hoy};
+}
+/* lotes que quedan hoy: lo vendido se descuenta primero del lote que vence antes */
+function frLotesHoy(r, C, v){
+  const lots = (r.lt && r.lt.length ? r.lt : [[String(r.vto).slice(0, 10), r.tot || 0]]).map(x => [x[0], x[1]]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  let c = C ? C.cons(r.cod, v).tot : 0;
+  for (const l of lots){ const q = Math.min(l[1], c); l[1] -= q; c -= q; }
+  return lots.map(l => [l[0], Math.round(l[1])]).filter(l => l[1] > 0);
+}
 function frQCalc(D, f){
   const R = FRV.rot; if (!R) return null;
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -5335,9 +5369,9 @@ const RR_DIAS = 21, RR_PREB = 20, RR_Q = 5, RR_BEER = /MICHELOB|STELLA|QUILMES|B
 function frRiesgoRender(D){
   document.querySelector("#vFr .fr-leg").hidden = true;
   const R = FRV.rot;
-  $("fHead").innerHTML = `<b>RIESGO POR ROTACIÓN</b><span>Stock al <strong>${fdate(D.fecha)}</strong>${R ? ` · venta de ${R.yms.map(fiMes).join(" y ")}${R.up ? " (base " + fmtDate(R.up) + ")" : ""}` : ""}</span>`;
+  $("fHead").innerHTML = `<b>RIESGO POR ROTACIÓN</b><span>Stock de <strong>hoy</strong> (frescura del ${fdate(D.fecha)} − venta real)${R ? ` · venta de ${R.yms.map(fiMes).join(" y ")}${R.up ? " (base " + fmtDate(R.up) + ")" : ""}` : ""}</span>`;
   if (!R){ $("fGrid").innerHTML = `<div class="fr-empty">Para calcular la rotación subí la base plana en el <b>Tablero gerencial</b> (⬆ Actualizar). Se toma sola desde ahí.</div>`; return; }
-  const f0 = new Date(D.fecha), risk = [], nr = [], qb = [], f = FRV.rf || "";
+  const C = frConsumo(D), f0 = C ? C.hoy : new Date(D.fecha), risk = [], nr = [], qb = [], f = FRV.rf || "";
   /* días de venta (lun a sáb) entre la foto de stock y hoy: lo que ya se vendió desde entonces */
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const d0 = new Date(f0); d0.setHours(0, 0, 0, 0);
   let habPas = 0; for (let d = new Date(d0); d < hoy; ){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d <= hoy) habPas++; }
@@ -5346,7 +5380,7 @@ function frRiesgoRender(D){
   D.rows.forEach(r => {
     const ag = r.cat === "Aguas Eco"; if (f === "u" && ag) return; if (f === "a" && !ag) return;
     if (RR_BEER.test(r.desc) || (R.u && !R.u.includes(r.cod) && !R.v[r.cod])) return;
-    const v = R.v[r.cod] || 0, vc = v * 6 / 7, lots = r.lt && r.lt.length ? r.lt : [[String(r.vto).slice(0, 10), r.tot || 0]];
+    const v = R.v[r.cod] || 0, vc = v * 6 / 7, lots = frLotesHoy(r, C, v);
     let cum = 0;
     lots.forEach(([dt, bu]) => { cum += bu; if (!bu) return;
       const dpre = Math.round((new Date(dt) - f0) / 864e5) - RR_PREB, dv = vc > 0 ? cum / vc : Infinity, marg = dpre - dv;
@@ -5367,14 +5401,14 @@ function frRiesgoRender(D){
   $("fGrid").innerHTML = `<div class="rr">
     <div class="rr-ch">${[["", "Todos"], ["u", "🥤 UNG"], ["a", "💧 Aguas"]].map(([k, l]) => `<button type="button" class="chip${f === k ? " on" : ""}" data-rf="${k}">${l}</button>`).join("")}</div>
     <div class="rr-k"><div class="r"><span>Lotes en riesgo</span><b>${nR.length}</b><small>${fmtN(sob)} btos sobran</small></div><div class="y"><span>Llegan justo</span><b>${risk.length - nR.length}</b><small>menos de 5 días de margen</small></div><div class="n"><span>No retirar</span><b>${nr.length}</b><small>SKUs con +${RR_DIAS} días</small></div></div>
-    <h3 class="rr-h">🔴 RIESGO · no se venden antes del prebloqueo</h3><p class="rr-p">Venta diaria de ${R.yms.map(fiMes).join(" y ")} (${R.dias} días de venta). Prebloqueo = ${RR_PREB} días antes del vencimiento.</p>
-    ${risk.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th>Vto. lote</th><th class="r">Stock</th><th class="r">Días de venta</th><th class="r">Diferencia</th><th>Cuánto acelerar</th></tr></thead><tbody>${risk.map(x => {
+    <h3 class="rr-h">🔴 RIESGO · no se venden antes del prebloqueo</h3><p class="rr-p">Stock de hoy = frescura del ${fdate(D.fecha)} menos lo vendido desde ese día (se descuenta primero del lote que vence antes). Venta diaria de ${R.yms.map(fiMes).join(" y ")}. Prebloqueo = ${RR_PREB} días antes del vencimiento. Cuando subís una frescura nueva, toma el stock de ahí (con lo que entró de planta).</p>
+    ${risk.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th>Vto. lote</th><th class="r">Stock hoy</th><th class="r">Días de venta</th><th class="r">Diferencia</th><th>Cuánto acelerar</th></tr></thead><tbody>${risk.map(x => {
       const dv = isFinite(x.dv) ? Math.round(x.dv) : null, dif = dv === null ? null : x.dpre - dv, hab = Math.max(1, x.dpre) * 6 / 7, nec = x.cum / hab, pct = x.v > 0 ? Math.round((nec / x.v - 1) * 100) : null;
       const vto = new Date(x.dt), fv = vto.getDate() + "/" + (vto.getMonth() + 1) + "/" + String(vto.getFullYear()).slice(2);
       return `<tr class="${x.est}"><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td>${fv}<small>prebloqueo ${pre(x)} (en ${Math.max(0, x.dpre)} d)</small></td><td class="r">${fmtN(x.bu)} btos</td><td class="r">${dv === null ? "sin venta" : dv + " d"}</td><td class="r ${dif !== null && dif < 0 ? "neg" : ""}">${dif === null ? "—" : (dif > 0 ? "+" : "") + dif + " d"}</td>
         <td>${x.dpre <= 0 ? "<b>Ya está en prebloqueo</b>" : `de <b>${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)}</b> a <b>${fiB(nec)}</b> btos/día${pct !== null ? ` <span class="acc">+${fmtN(pct)}%</span>` : ""}`}<small>${x.est === "r" ? `si no, sobran ${fmtN(x.sob)} btos` : "llega justo"}</small></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="fr-empty">¡Ningún lote en riesgo! Todo se vende antes del prebloqueo.</div>`}
     <h3 class="rr-h">⛔ NO RETIRAR POR AHORA</h3><p class="rr-p">El stock cubre más de ${RR_DIAS} días de venta: esperar a que baje antes de pedir a planta.</p>
-    ${nr.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th class="r">Stock</th><th class="r">Vende por día</th><th class="r">Días de stock</th></tr></thead><tbody>${nr.map(x => `<tr><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td class="r">${fmtN(x.tot)} btos</td><td class="r">${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)} btos</td><td class="r"><b class="nd">${isFinite(x.cob) ? Math.round(x.cob) : "sin venta"}</b></td></tr>`).join("")}</tbody></table></div>` : `<div class="fr-empty">Nada para frenar: ningún SKU pasa los ${RR_DIAS} días.</div>`}</div>`;
+    ${nr.length ? `<div class="rr-tw"><table class="rr-tb"><thead><tr><th>SKU</th><th>Descripción</th><th class="r">Stock hoy</th><th class="r">Vende por día</th><th class="r">Días de stock</th></tr></thead><tbody>${nr.map(x => `<tr><td class="c">${esc(x.r.cod)}</td><td><b>${esc(x.r.desc)}</b> ${tag(x.r)}</td><td class="r">${fmtN(x.tot)} btos</td><td class="r">${x.v < 1 ? (Math.round(x.v * 100) / 100).toLocaleString("es-AR") : fiB(x.v)} btos</td><td class="r"><b class="nd">${isFinite(x.cob) ? Math.round(x.cob) : "sin venta"}</b></td></tr>`).join("")}</tbody></table></div>` : `<div class="fr-empty">Nada para frenar: ningún SKU pasa los ${RR_DIAS} días.</div>`}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rf]"); if (!b) return; FRV.rf = b.dataset.rf; frRender(); });
 
@@ -5392,10 +5426,10 @@ const CG_TIPOS = {
   base:"Base plana → Grillas, Objetivos, PM, Gerencial, ficha y rotación", maestro:"Maestro de clientes → Grillas", frescura:"Frescura (vencimientos y riesgo)", skus:"Lista de SKUs de frescura",
   book:"Book de Acciones → Combos y simulador", chess:"CHESS (combos activos) → Combos", comp:"Composición de combos → Combos", lista:"Lista de precios → Combos y simulador",
   pi:"PI → Programa de Mercado y ficha", rel:"Relevamiento → PM y ficha", obj:"Objetivos del mes", pp:"Punto de pedido → Compras (gerencial)",
-  clientes:"clientes.json → Mapa", cbv:"Venta de combos → Ficha del PDV", taco:"TACO"};
+  clientes:"clientes.json → Mapa", drop:"Adhesión DROP → Ficha PDV y rutas", cbv:"Venta de combos → Ficha del PDV", taco:"TACO"};
 async function cgDetect(f){
   const n = f.name.toLowerCase();
-  if (/\.json$/.test(n)) return {t:"clientes"};
+  if (/\.json$/.test(n)){ try { const j = JSON.parse(await f.text()), L = Array.isArray(j) ? j : j.listas; if (Array.isArray(L) && L.length && L[0].ids) return {t:"drop"}; } catch(e){} return {t:"clientes"}; }
   if (/\.html?$/.test(n)) return {t:"taco"};
   if (!/\.(xlsx|xlsm|xls|csv)$/.test(n)) return {t:null};
   const buf = await f.arrayBuffer();
@@ -5427,6 +5461,7 @@ async function cgDetect(f){
   if ([...H].some(v => v.startsWith("categor")) && ["cod","codigo","articulo","sku"].some(h)) return {t:"skus"};
   return {t:null};
 }
+const lpKey = f => { const m = String(f || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + m[2].padStart(2, "0") + m[1].padStart(2, "0") : String(f || ""); };
 function cgList(){
   $("cgList").innerHTML = CG.items.length ? CG.items.map((x, i) => `<div class="cg-row ${x.st || ""}"><span class="cg-ic">${x.st === "ok" ? "✓" : x.st === "bad" ? "✕" : x.st === "run" ? "⏳" : x.t ? "•" : "?"}</span><div><b>${esc(x.f.name)}</b><small>${x.t ? esc(CG_TIPOS[x.t]) + (x.ym ? " · " + ymLabel(x.ym) : "") : "No reconozco este archivo: subilo desde su sección"}${x.msg ? "<br>" + esc(x.msg) : ""}</small></div></div>`).join("") : "";
 }
@@ -5486,22 +5521,33 @@ $("cgGo").addEventListener("click", async () => {
     /* 8. punto de pedido */
     for (const x of of("pp")) await paso([x], async () => { $("gpPpBtn").click(); cgHide(); cgSet("ppFile", [x.f]); $("ppKey").value = A; return await cgRun("ppMsg", "ppGo"); });
     /* 9. mapa y venta de combos */
+    for (const x of of("drop")) await paso([x], async () => { const j = JSON.parse(await x.f.text()), L = (Array.isArray(j) ? j : j.listas).map(l => ({key:l.key, nombre:l.nombre, grupo:l.grupo, ids:l.ids.map(String)}));
+      const res = await apiPut("drop", A, Object.assign(await sealData({listas:L, actualizado:j.actualizado || (L[0] && L[0].actualizado) || ""}), {updated:new Date().toISOString()})); if (!res.ok) throw new Error(res.error || "No se pudo guardar");
+      return `${L.length} listados · ${fmtN(L.reduce((a, l) => a + l.ids.length, 0))} clientes`; });
     const mp = [...of("clientes"), ...of("cbv")];
     if (mp.length) await paso(mp, async () => { $("mapaUpBtn").click(); cgHide(); cgSet("mapaFile", mp.map(x => x.f)); $("mapaKeyG").value = G; $("mapaKey").value = A; return await cgRun("mapaMsg", "mapaGo"); });
     /* 10. TACO */
     for (const x of of("taco")) await paso([x], async () => { $("tacoUpBtn").click(); cgHide(); cgSet("tacoFile", [x.f]); $("tacoKeyT").value = G; $("tacoKeyA").value = A; return await cgRun("tacoMsg", "tacoGo"); });
     const bad = it.filter(x => x.st === "bad").length;
     m.className = bad ? "msg bad" : "msg ok"; m.textContent = bad ? `Terminó con ${bad} archivo${bad > 1 ? "s" : ""} con error (mirá el detalle). Lo demás quedó publicado.` : "¡Listo! Todo publicado. Lo que no subiste quedó como estaba.";
-    FI.ok = false; FRV.data = null; FRV.rot = undefined; cgEstado();
+    FI.ok = false; FRV.data = null; FRV.rot = undefined; cgEstado(); cgRequisitos();
   } catch(err){ m.className = "msg bad"; m.textContent = err.message || "Error"; }
   $("cgGo").disabled = false;
 });
 const CG_EST = [
-  ["grillas", "Grillas (base plana)", ["hab", 1], "todos los días"], ["ger_idx", "Tablero gerencial", ["hab", 1], "todos los días (base plana)"],
-  ["cb_venta", "Venta de combos", ["hab", 1], "todos los días"], ["frescura", "Frescura", ["cal", 3], "cada 3 días"], ["ger_pp", "Punto de pedido", ["cal", 3], "cada 3 días"],
-  ["combos", "Combos (Book + CHESS)", ["cal", 7], "cada semana"], ["book_acc", "Book (simulador)", ["cal", 7], "cada semana"], ["pm_rel", "Relevamiento", ["cal", 7], "cada semana"],
-  ["objetivos", "Objetivos del mes", ["mes"], "cada mes"], ["pm_list", "PI · programa de mercado", ["mes"], "cada mes"], ["mapa_cli", "Mapa (clientes.json)", ["mes"], "cada mes"], ["taco_html", "TACO", ["mes"], "cada mes"],
-  ["rot", "Rotación (frescura)", null, "sale sola de la base plana"], ["habilitados", "Clientes habilitados", null, "cuando cambia la lista"]];
+  ["grillas", "📊 Base plana", ["hab", 1], "todos los días", ["Grillas", "Objetivos", "*Gerencial", "*Ficha PDV", "*Mapa", "+Quiebre", "+Riesgo vto.", "*Precio y acciones"]],
+  ["cb_venta", "🧩 Venta de combos", ["hab", 1], "todos los días", ["*Ficha PDV", "*Combos mal comprados", "*Gerencial"]],
+  ["frescura", "📦 Frescura", ["cal", 3], "cada vez que te la pasan", ["+Vencimientos", "+Faltantes", "+Quiebre", "+Riesgo vto.", "+No retirar"]],
+  ["combos", "📘 Book + CHESS · 💲 Lista de precios", ["cal", 7], "cada semana / cada lista nueva", ["Combos (precio final)", "*Simulador TS", "*Precio y acciones", "+Pedido en paletas", "*Ficha PDV (sugerencias)"]],
+  ["book_acc", "📘 Book (acciones)", ["cal", 7], "cada semana", ["*Simulador TS", "*Precio y acciones"]],
+  ["ger_pp", "🛒 Punto de pedido", ["cal", 3], "cada 3 días", ["*Compras", "+Pedido en paletas"]],
+  ["pm_list", "🎯 PI · programa de mercado", ["mes"], "cada mes", ["Programa de Mercado", "*Ficha PDV", "*Ruta PM a relevar"]],
+  ["pm_rel", "📸 Relevamiento", ["cal", 7], "cada semana", ["Programa de Mercado", "*Ficha PDV", "*Ruta PM a relevar"]],
+  ["objetivos", "🎯 Objetivos del mes", ["mes"], "cada mes", ["Objetivos", "Ranking"]],
+  ["mapa_cli", "🗺 clientes.json", ["mes"], "cada mes", ["*Mapa", "*Rutas", "*Ficha PDV"]],
+  ["drop", "🔗 Adhesión DROP", ["cal", 7], "cada semana (sale del artefacto Adhesión DROP)", ["*Ficha PDV (DROP del cliente)", "*Rutas"]],
+  ["taco_html", "📈 TACO", ["mes"], "cada mes", ["*TACO"]],
+  ["habilitados", "🏷 Clientes habilitados", null, "cuando cambia la lista", ["Grillas (CNC)"]]];
 function cgVencido(up, rule){
   if (!rule) return false; if (!up) return true;
   const d0 = new Date(up), hoy = new Date(); d0.setHours(0, 0, 0, 0); hoy.setHours(0, 0, 0, 0);
@@ -5512,18 +5558,21 @@ function cgVencido(up, rule){
 async function cgEstado(silent){
   if (!silent) $("cgEst").innerHTML = `<p class="hint">Cargando…</p>`;
   const est = await estLoad(true);
+  if (!silent){ try { const h = await apiGet("lp_hist"); const d = h && h.data ? await openData(h) : null; CG.hist = d ? d.items.map(x => x.fecha || "?") : null; } catch(e){ CG.hist = null; } }
   /* lo que todavía no está en el registro se averigua una sola vez (solo con el centro abierto) y queda anotado para la próxima carga */
   const r = await Promise.all(CG_EST.map(async ([k]) => { if (est[k]) return {data:1, updated:est[k]}; if (silent) return Object.keys(est).length ? null : {nr:1};
     try { const p = await apiGet(k); if (p && p.data && p.updated) EST[k] = p.updated; return p; } catch(e){ return null; } }));
   const meses = GER.idx ? Object.keys(GER.idx.m).sort() : [], cym = curYM();
   const falta = [];
-  const rows = CG_EST.map(([k, l, rule, cada], i) => { const p = r[i], up = p && p.data && p.updated;
+  const rows = CG_EST.map(([k, l, rule, cada, feeds], i) => { const p = r[i], up = p && p.data && p.updated;
     let venc = p && p.nr ? false : cgVencido(up, rule), extra = "";
-    if (k === "ger_idx" && meses.length){ extra = meses.map(x => ymLabel(x) + (gFull(x, GER.idx.m[x].d) ? "" : " al " + pad2(GER.idx.m[x].d))).join(", ");
+    if (k === "grillas" && meses.length){ extra = "Gerencial: " + meses.map(x => ymLabel(x) + (gFull(x, GER.idx.m[x].d) ? "" : " al " + pad2(GER.idx.m[x].d))).join(", ");
       const prev = (() => { const y = +cym.slice(0, 4), m = +cym.slice(5) - 1; return m ? y + "-" + pad2(m) : (y - 1) + "-12"; })();
       if (GER.idx.m[prev] && !gFull(prev, GER.idx.m[prev].d) && new Date().getDate() > 1){ venc = true; extra += " · falta cerrar " + ymLabel(prev); } }
+    if (k === "combos" && CG.hist) extra = "🗂 Listas guardadas: " + CG.hist.join(" · ") + " → el aumento se calcula solo contra la anterior";
     if (venc) falta.push(`<b>${l}</b> (${up ? "última " + fmtDate(up) : "sin datos"} · se actualiza ${cada})`);
-    return `<div class="cg-e${venc ? " venc" : ""}"><span>${venc ? "⚠ " : ""}${l}<small>${extra ? esc(extra) + " · " : ""}${rule ? "se actualiza " : ""}${cada}</small></span><b class="${up ? "" : "no"}">${up ? fmtDate(up) : "sin datos"}</b></div>`; });
+    const chip = t => `<span class="${t[0] === "*" ? "g" : t[0] === "+" ? "fr" : ""}">${esc(t.replace(/^[*+]/, ""))}</span>`;
+    return `<div class="cg-r${venc ? " venc" : ""}"><div class="f"><b>${l}</b><small>${cada}</small></div><div class="w"><b class="${up ? (venc ? "warn" : "ok") : "no"}">${up ? (venc ? "⚠ " : "✓ ") + fmtDate(up) : "⚠ sin datos"}</b></div><div class="to">${(feeds || []).map(chip).join("")}</div>${extra ? `<div class="h">${esc(extra)}</div>` : ""}</div>`; });
   const ad = $("cgAlert");
   ad.className = "cg-alert " + (falta.length ? "bad" : "ok");
   ad.innerHTML = falta.length ? `⚠ <b>Falta actualizar ${falta.length === 1 ? "1 cosa" : falta.length + " cosas"}:</b><br>${falta.join("<br>")}` : "✓ Todo al día";
@@ -5532,7 +5581,25 @@ async function cgEstado(silent){
   if (!silent) $("cgEst").innerHTML = rows.join("");
   return falta.length;
 }
-function cgOpen(){ $("mCarga").hidden = false; if (!$("cgKeyG").value) $("cgKeyG").value = gerPass(); cgEstado(); }
+/* lo que hay que volver a subir porque una versión nueva del portal guarda más datos que la carga anterior */
+async function cgRequisitos(){
+  const el = $("cgReq"), out = [], gp = gerPass(), op = async (k, cred) => { const p = await apiGet(k).catch(() => null); if (!p || !p.data) return {p:null}; try { return {p, d:await openData(p, cred)}; } catch(e){ return {p, err:1}; } };
+  try {
+    const [rot, pml, rel] = await Promise.all([op("rot"), op("pm_list"), op("pm_rel")]);
+    if (rot.p && rot.d && !rot.d.dd) out.push(["Base plana (noviembre y diciembre)", "Frescura todavía usa la venta promedio: subida de nuevo, quiebre y riesgo descuentan la venta real de cada día."]);
+    if (pml.p && pml.d && !pml.d.cz) out.push(["PI (programa de mercado)", "Hace falta para ver el PM de cerveza en la ficha del PDV."]);
+    if (rel.p && rel.d && rel.d.v !== 2) out.push(["Relevamiento", "Exportalo de nuevo desde la app y subilo: así se ven la devolución, los aciertos y los desvíos."]);
+    if (gp){
+      const mp = await apiGet("mapa_cli").catch(() => null);
+      if (mp && mp.data){ try { await openData(mp, ["GERENCIAL", gp]); } catch(e){ out.push(["Mapa (clientes.json)", "Está guardado con la clave del portal: subido de nuevo queda protegido con la clave gerencial."]); } }
+      const tc = await apiGet("taco_html").catch(() => null);
+      if (tc && tc.data){ try { await openData(tc, ["TACO", gp]); } catch(e){ out.push(["TACO (ARMAR_taco.html)", "Está guardado con otra clave: subido de nuevo se abre con la clave gerencial."]); } }
+    }
+  } catch(e){ console.error(e); }
+  el.hidden = !out.length;
+  el.innerHTML = out.length ? `🔁 <b>Volver a subir por la versión nueva del portal (una sola vez):</b><br>${out.map(([a, b]) => `<b>${a}</b> · ${b}`).join("<br>")}` : "";
+}
+function cgOpen(){ $("mCarga").hidden = false; if (!$("cgKeyG").value) $("cgKeyG").value = gerPass(); cgEstado(); cgRequisitos(); }
 $("cgClose").addEventListener("click", () => $("mCarga").hidden = true);
 
 /* ===== Clientes habilitados (combos CNC, listados REF, etc.) ===== */
