@@ -777,7 +777,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 66 · 14/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 67 · 14/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -5069,7 +5069,7 @@ function mapaSend(){
   const pmr = {}, cl = (FI.pml && FI.pml.clis) || {}, cz = (FI.pml && FI.pml.cz) || {}, rc = (FI.rel && FI.rel.clis) || {};
   Object.keys(cl).filter(c => cl[c].gas || cl[c].agua).forEach(c => { const p = cl[c] || {}, R = rc[c];
     pmr[c] = [p.tier || cz[c] || "", p.gas ? 1 : 0, p.agua ? 1 : 0, (p.cza || cz[c]) ? 1 : 0, R ? R.f : null, R ? R.pct : null, R ? (R.progs || []).reduce((s, x) => s + ((x.dv || []).length), 0) : 0, R && R.nota ? esc(String(R.nota).slice(0, 160)) : ""]; });
-  try { const S = pmSugList(FI.rank, FI.pml, FI.rel, FI.sug); if (S) S.out.filter(x => x.sc >= 50 && !pmr[x.cli]).forEach(x => { const R = x.rel;
+  try { const S = pmSugList(FI.rank, FI.pml, FI.rel, FI.sug); if (S && S.out) S.out.filter(x => x.sc >= 50 && !pmr[x.cli]).forEach(x => { const R = x.rel;
     pmr[x.cli] = ["", 0, 0, 0, R ? R.f : null, R ? R.pct : null, R ? (R.progs || []).reduce((s, y) => s + ((y.dv || []).length), 0) : 0, R && R.nota ? esc(String(R.nota).slice(0, 160)) : "", x.sc]; }); } catch(e){ console.error(e); }
   d = Object.assign({}, d, {pmr});
   fr.contentWindow.postMessage({tipo:"mapa_cli", d}, "*");
@@ -5343,13 +5343,16 @@ async function publishPmSug(admin, gc, idx){
 function pmSugList(rank, list, rel, sug){
   if (!rank || !sug || !sug.c) return null;
   const L = (list && list.clis) || {}, R = (rel && rel.clis) || {}, C = sug.c;
+  if (!list || !list.u) return {sinU:true};
+  const U = new Set(list.u);
   const as = rank.rows.filter(r => r[3] === "AS");
   const med = i => { const v = as.filter(r => L[r[0]] && L[r[0]].gas && C[r[0]]).map(r => C[r[0]][i]).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : [50, 60, 4][i]; };
   const M = [med(0), med(1), med(2)].map(v => Math.max(v, 1)), W = [40, 30, 30];
-  const out = as.filter(r => !L[r[0]]).map(r => { const a = C[r[0]] || [0, 0, 0], rl = R[r[0]] || null;
+  const cand = as.filter(r => !L[r[0]] && U.has(String(r[0])));
+  const out = cand.map(r => { const a = C[r[0]] || [0, 0, 0], rl = R[r[0]] || null;
     let sc = a.reduce((s, v, i) => s + W[i] * Math.min(v / M[i], 1.25) / 1.25, 0); if (rl) sc += 20 * Math.min(rl.pct / 0.7, 1);
     return {cli:r[0], rs:r[1], fdv:r[2], bu:r[4], a, rel:rl, sc:Math.min(100, Math.round(sc))}; }).sort((x, y) => y.sc - x.sc || y.bu - x.bu);
-  return {ym:sug.ym, M, out, n:as.filter(r => !L[r[0]]).length};
+  return {ym:sug.ym, M, out, n:cand.length};
 }
 /* ===== Precio y acciones: lista nueva vs anterior (lp_hist) + venta (rot) + Book; atado a frescura ===== */
 const PA = {d:undefined, f:""}, PA_MIN = 0.045;
@@ -5721,6 +5724,7 @@ async function cgRequisitos(){
     const [rot, pml, rel, sug] = await Promise.all([op("rot"), op("pm_list"), op("pm_rel"), op("pm_sug")]);
     if (rot.p && !sug.p) out.push(["Base plana (último mes completo)", "Hace falta para calcular los 🎯 Sugeridos para PM (core, single serve y Gatorade por cliente)."]);
     if (rot.p && rot.d && !rot.d.dd) out.push(["Base plana (noviembre y diciembre)", "Frescura todavía usa la venta promedio: subida de nuevo, quiebre y riesgo descuentan la venta real de cada día."]);
+    if (pml.p && pml.d && !pml.d.u) out.push(["PI (programa de mercado)", "Hace falta para que los 🎯 Sugeridos para PM sean solo clientes que están en la PI."]);
     if (pml.p && pml.d && !pml.d.cz) out.push(["PI (programa de mercado)", "Hace falta para ver el PM de cerveza en la ficha del PDV."]);
     if (rel.p && rel.d && rel.d.v !== 2) out.push(["Relevamiento", "Exportalo de nuevo desde la app y subilo: así se ven la devolución, los aciertos y los desvíos."]);
     if (gp){
@@ -5947,13 +5951,14 @@ function pmRender(){
 
 function pmSugRender(q, pr, rf){
   const el = $("pmSug"), S = pmSugList(PM.rank, PM.list, PM.rel, PM.sug); PM.sugS = S;
+  if (S && S.sinU){ el.innerHTML = `<div class="fr-empty">Para sugerir solo clientes que están en la <b>PI</b>, volvé a subir la PI una vez por el <b>Centro de carga</b>.</div>`; return; }
   if (!S){ el.innerHTML = `<div class="fr-empty">Los sugeridos se calculan cuando se sube la <b>base plana en el Tablero gerencial</b> (Centro de carga). Subila una vez y aparecen acá.</div>`; return; }
   const all = S.out, hot = all.filter(x => x.sc >= 75), ev = all.filter(x => x.sc >= 50 && x.sc < 75), relv = all.filter(x => x.sc >= 50 && !x.rel);
   const sf = PM.sf || "", rows = all.filter(x => x.sc >= 50 && (!sf || (sf === "hot" ? x.sc >= 75 : sf === "ev" ? x.sc < 75 : !x.rel)) && (!pr || x.fdv === pr) && (!rf || (rf === "si" ? x.rel : !x.rel)) && (!q || norm(x.cli + " " + x.rs).includes(q)));
   PM.sugRows = rows;
   const ch = (v, m) => `<span class="sg-c ${v >= m ? "ok" : v > 0 ? "mid" : "no"}">${v >= m ? "✓" : v > 0 ? "·" : "✗"} ${fmtN(Math.round(v))} btos</span>`;
   const k = (l, v, s, cls) => `<div class="pm-k${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
-  el.innerHTML = `<div class="pm-kpis sg-k">${k("Meter ya", fmtN(hot.length), "se parecen a los que ya tienen PM", "sg-y")}${k("Para evaluar", fmtN(ev.length), "puntaje entre 50 y 74")}${k("AS sin PM", fmtN(S.n), "compraron en " + fiMes(S.ym))}${k("Para relevar", fmtN(relv.length), "sumar ejecución antes de dar de alta", "rel")}</div>
+  el.innerHTML = `<div class="pm-kpis sg-k">${k("Meter ya", fmtN(hot.length), "se parecen a los que ya tienen PM", "sg-y")}${k("Para evaluar", fmtN(ev.length), "puntaje entre 50 y 74")}${k("En la PI sin PM", fmtN(S.n), "autoservicios que compraron en " + fiMes(S.ym))}${k("Para relevar", fmtN(relv.length), "sumar ejecución antes de dar de alta", "rel")}</div>
   <div class="sg-cr"><div>🥤 <b>Core</b> sin value 2,25 · el cliente PM típico compra <b>${fmtN(Math.round(S.M[0]))} btos/mes</b></div><div>🧃 <b>Single serve</b> · típico PM <b>${fmtN(Math.round(S.M[1]))} btos/mes</b></div><div>⚡ <b>Gatorade</b> · típico PM <b>${fmtN(Math.round(S.M[2]))} btos/mes</b></div><div>📸 <b>Ejecución</b> del relevamiento: góndola, frío, puntera</div></div>
   <div class="chips sg-f">${[["", "Todos"], ["hot", "🔥 Meter ya"], ["ev", "👀 Evaluar"], ["rel", "📸 Para relevar"]].map(([k, l]) => `<button type="button" class="chip${sf === k ? " on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>
   <div class="acts"><p class="count">${fmtN(rows.length)} sugeridos · venta de ${fiMes(S.ym)} · ordenado por puntaje</p><button type="button" class="act" id="sgCopy">📋 Copiar imagen</button><button type="button" class="act" id="sgXls">⬇ Descargar Excel</button></div>
@@ -6006,9 +6011,9 @@ function pmModal(mode){
 $("pmPiBtn").addEventListener("click", () => pmModal("pi"));
 $("pmRelBtn").addEventListener("click", () => pmModal("rel"));
 $("pmUpClose").addEventListener("click", () => { $("mPm").hidden = true; PM.pend = null; });
-let PI_CZ = {};
+let PI_CZ = {}, PI_U = [];
 function parsePI(aoa){
-  PI_CZ = {};
+  PI_CZ = {}; PI_U = [];
   const hi = aoa.findIndex(r => r.some(c => norm(c) === "distribuidor") && r.some(c => norm(c) === "poc id"));
   if (hi < 0) throw new Error("No encuentro las columnas DISTRIBUIDOR y POC ID");
   const N = aoa[hi].map(c => norm(c).replace(/\s+/g, " ").trim()), f = n => N.findIndex(h => h.startsWith(n));
@@ -6021,6 +6026,7 @@ function parsePI(aoa){
     const cli = String(+poc.slice(6) || +poc);
     const gas = iG >= 0 && si(r[iG]), agua = iA >= 0 && si(r[iA]), cz = iCz >= 0 && si(r[iCz]);
     if (cz) PI_CZ[cli] = String(r[iT] || "").trim() || "1";
+    PI_U.push(cli);
     if (!gas && !agua) continue;
     clis[cli] = {tier:String(r[iT] || "").trim(), gas:gas ? 1 : 0, agua:agua ? 1 : 0, cza:cz ? 1 : 0};
   }
@@ -6123,7 +6129,7 @@ $("pmGo").addEventListener("click", async () => {
     m.textContent = "Leyendo…";
     const aoa = PM.mode === "pi" ? await readSheetAll(f, /^pi/i) : null, stamp = {updated:new Date().toISOString()};
     if (PM.mode === "pi"){
-      const clis = parsePI(aoa), data = {mes:pmMes(), file:f.name, clis, cz:PI_CZ};
+      const clis = parsePI(aoa), data = {mes:pmMes(), file:f.name, clis, cz:PI_CZ, u:PI_U};
       const res = await apiPut("pm_list", key, Object.assign(await sealData(data), stamp)); if (!res.ok) throw new Error(res.error || "No se pudo guardar");
       PM.list = data; m.className = "msg ok"; m.textContent = `¡Listo! ${fmtN(Object.keys(clis).length)} clientes en programa de mercado`;
     } else {
