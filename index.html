@@ -326,6 +326,13 @@ td.fx.num{background:rgba(126,224,129,.16);color:var(--lime);font-weight:900}
 .pm-k span{font:800 10.5px var(--body);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .pm-k b{font:900 24px var(--display);line-height:1.1}.pm-k b small{font:700 13px var(--body);color:var(--muted)}
 .pm-k small{font-size:12px;color:var(--muted)}.pm-k small b.bad{font:800 12px var(--body);color:#ff8fa3}
+.chip.sug{border-color:#ff6b35}.chip.sug.on{background:#ff6b35;border-color:#ff6b35;color:#fff}
+.sg-k{grid-template-columns:repeat(4,minmax(0,1fr))}.pm-k.sg-y{background:#ffcb2d;border-color:#ffcb2d;color:#0b1a3a}.pm-k.sg-y span,.pm-k.sg-y small{color:#0b1a3a}
+.sg-cr{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.sg-cr div{border:1px dashed var(--line);border-radius:10px;padding:7px 11px;font-size:12.5px}.sg-cr b{color:#ffcb2d}
+.sg-c{display:inline-block;border-radius:999px;padding:3px 9px;font:700 11.5px var(--body);white-space:nowrap}.sg-c.ok{background:rgba(61,220,132,.15);color:#3ddc84}.sg-c.mid{background:rgba(255,203,45,.14);color:#ffcb2d}.sg-c.no{background:rgba(255,77,109,.14);color:#ff4d6d}.sg-c.rel{background:rgba(56,200,255,.15);color:#38c8ff}
+.sg-sc{white-space:nowrap}.sg-bar{display:inline-block;width:70px;height:7px;border-radius:9px;background:rgba(255,255,255,.12);vertical-align:middle;margin-right:7px}.sg-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#38c8ff,#3ddc84)}
+.sg-tg{display:inline-block;font:800 11.5px var(--body);padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.12);white-space:nowrap}.sg-tg.hot{background:#ff6b35;color:#fff}
+@media (max-width:720px){.sg-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pm-k.rel{border-color:rgba(56,200,255,.4)}.pm-k.pag{border-color:rgba(126,224,129,.4)}.pm-k.opp{border-color:rgba(255,201,60,.45);background:linear-gradient(160deg,rgba(255,201,60,.12),var(--glass))}
 .pm-h{font:800 17px var(--display);margin:0 0 4px;display:flex;align-items:center;gap:10px}
 .pm-tag{font:800 11px var(--body);letter-spacing:.06em;background:rgba(56,200,255,.18);color:var(--fizz);border-radius:999px;padding:3px 10px}
@@ -770,7 +777,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 63 · 11/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 65 · 14/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -1914,12 +1921,12 @@ function renderPM(el,sec){
     const fmtF=x=>new Date(x).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
     const pcl=v=>v>=.8?'var(--buy)':v>=.5?'var(--rec)':'var(--no)';
     const rows=H.stops.map((s,i)=>{ const r=s.r, p=pmInfo(r), e=pmEst(r), d=i?km(H.stops[i-1].r,r):0;
-      const progs=[p[1]&&'Gaseosas',p[2]&&'Aguas',p[3]&&'Cerveza'].filter(Boolean).join(' · ');
+      const progs=p[8]?'Sugerido para PM':[p[1]&&'Gaseosas',p[2]&&'Aguas',p[3]&&'Cerveza'].filter(Boolean).join(' · ');
       const rel=e==='nunca'?`<p class="vmeta" style="margin-top:4px"><span class="bad">🔴 Nunca relevado</span></p>`
         :`<p class="vmeta" style="margin-top:4px">📸 Último relevamiento <b>${fmtF(p[4])}</b> · <b style="color:${pcl(p[5])}">${Math.round(p[5]*100)}%</b>${p[6]?` · ${p[6]} desvío${p[6]>1?'s':''}`:''}${e==='ok'?' · <span style="color:var(--buy);font-weight:700">✓ este mes</span>':''}</p>${p[7]?`<p class="vdir" style="margin-top:3px">💬 ${p[7]}</p>`:''}`;
       return `<div class="vpaso nc">
         <span class="vhora">${hhmm(s.llega)}</span><span class="vlet nc">${i+1}</span>
-        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span><span class="nfb rec">PM${p[0]?' Tier '+p[0]:''}</span>
+        <div class="vpb"><b>${r.nom}</b> <span class="vtipo2">${tipoLbl(r)} · ${r.cod}</span>${p[8]?`<span class="nfb rec" style="background:#ff6b35;color:#fff">🎯 Sugerido PM · ${p[8]} pts</span>`:`<span class="nfb rec">PM${p[0]?' Tier '+p[0]:''}</span>`}
           <p class="vdir">📍 ${r.dir||'sin dirección'}${r.loc?', '+r.loc:''} · ${i?(d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'):'inicio'} · visita ${r.dias||'-'}</p>
           <p class="vmeta">Programa: ${progs||'—'}</p>${rel}
           <div class="vbtns" style="margin-top:6px">${e!=='nunca'?`<button class="chip" type="button" data-relv="${r.cod}">Ver relevamiento</button>`:''}<button class="chip" type="button" data-fich="${r.cod}">Ficha del PDV</button></div></div>
@@ -2235,7 +2242,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
       </div>
       <h2 class="pm-h" style="margin-top:22px">Todos los clientes de autoservicio</h2>
       <div class="chips" id="pmPmF">
-        <button class="chip on" data-f="">Todos</button><button class="chip" data-f="pm">En PM</button><button class="chip" data-f="nopm">Sin PM</button>
+        <button class="chip on" data-f="">Todos</button><button class="chip" data-f="pm">En PM</button><button class="chip" data-f="nopm">Sin PM</button><button class="chip sug" data-f="sug">🎯 Sugeridos para PM</button>
       </div>
       <div class="pm-fil">
         <select id="pmProm" aria-label="Promotor"></select>
@@ -2243,6 +2250,7 @@ try{ new ResizeObserver(()=>{ if(window.parent!==window) window.parent.postMessa
         <select id="pmPagF" aria-label="Pago"><option value="">Pago: todos</option><option value="si">Pagados</option><option value="no">No pagados</option></select>
         <input id="pmQ" type="search" placeholder="Buscar código o razón social…" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
       </div>
+      <div id="pmSug" hidden></div>
       <div id="pmSnap2">
         <div class="acts"><p class="count" id="pmCount"></p><button class="act" id="pmCopy2">📋 Copiar imagen</button><button class="act" id="pmXls">⬇ Descargar Excel</button></div>
         <div class="tbl"><table class="pm-t"><thead><tr><th class="c1">Cliente</th><th class="n pm-s" data-s="v"># Vol.</th><th class="n pm-s" data-s="s"># SKU</th><th>Promotor</th><th class="n pm-s" data-s="v">Bultos</th><th class="n pm-s" data-s="s">SKUs</th><th>PM</th><th>Relevamiento</th><th class="n">Pagado</th></tr></thead><tbody id="pmRows"></tbody></table></div>
@@ -4432,7 +4440,8 @@ $("gerGo").addEventListener("click", async () => {
       GUP.idx = idx; gerGrid();
       }
     }
-    if (cargados.length){ try { m.textContent = "Calculando la rotación para frescura…"; await publishRot(admin, gc, idx); } catch(e){ console.error(e); } }
+    if (cargados.length){ try { m.textContent = "Calculando la rotación para frescura…"; await publishRot(admin, gc, idx); } catch(e){ console.error(e); }
+      try { m.textContent = "Calculando sugeridos para PM…"; await publishPmSug(admin, gc, idx); } catch(e){ console.error(e); } }
     if (cargados.length) done.push("bases cargadas: " + cargados.sort().map(k => ymLabel(k) + (gFull(k, idx.m[k].d) ? "" : " (al " + pad2(idx.m[k].d) + ")")).join(", "));
     if (hasObj){ idx.obj[ym] = Object.fromEntries(Object.entries(ob).filter(([k, v]) => v)); done.push("objetivos guardados"); }
     else if (idx.obj[ym] && !$("gerObjHl").value && !$("gerObjHlA").value && !$("gerObjCc").value && !$("gerObjTbd").value){ delete idx.obj[ym]; done.push("objetivos borrados"); }
@@ -4864,9 +4873,15 @@ $("bkGo").addEventListener("click", async () => {
         add(saved.precios, p && p.updated); add(precios, stamp.updated);
         H.items.sort((a, b) => lpKey(a.fecha).localeCompare(lpKey(b.fecha))); H.items = H.items.slice(-4);
         await apiPut("lp_hist", key, Object.assign(await sealData(H), stamp)); } catch(e){ console.error(e); }
-      const data = Object.assign({}, saved, {precios});
+      /* la anterior también queda dentro de combos (respaldo). Si la que subís es MÁS VIEJA que la vigente, solo se guarda como anterior */
+      const cpL = P => { const o = {}; for (const c in P) o[c] = [P[c].pl || 0, P[c].f || 0, P[c].pnit || 0, P[c].ii || 0]; return o; };
+      const cur = saved.precios, vieja = cur && cur.fecha && precios.fecha && lpKey(precios.fecha) < lpKey(cur.fecha);
+      let data;
+      if (vieja){ data = Object.assign({}, saved, {lpPrev:{fecha:precios.fecha, p:cpL(precios.p)}}); }
+      else { data = Object.assign({}, saved, {precios}); if (cur && cur.p && cur.fecha !== precios.fecha) data.lpPrev = {fecha:cur.fecha || (p && p.updated || "").slice(0, 10), p:cpL(cur.p)}; }
       const res = await apiPut("combos", key, Object.assign(await sealData(data), stamp)); if (!res.ok) throw new Error(res.error || "No se pudo guardar la lista");
-      PL.lp = data; CB.data = null; done.push(`lista${precios.fecha ? " al " + precios.fecha : ""}: ${fmtN(Object.keys(precios.p).length)} SKUs`);
+      PL.lp = data; CB.data = null;
+      done.push(vieja ? `lista del ${precios.fecha} guardada como ANTERIOR (sigue vigente la del ${cur.fecha})` : `lista${precios.fecha ? " al " + precios.fecha : ""}: ${fmtN(Object.keys(precios.p).length)} SKUs`);
     }
     m.className = "msg ok"; m.textContent = "¡Listo! " + done.join(" · ");
     $("bkBook").value = ""; $("bkLista").value = ""; $("gsSku").dataset.un = ""; planCalc();
@@ -5054,6 +5069,8 @@ function mapaSend(){
   const pmr = {}, cl = (FI.pml && FI.pml.clis) || {}, cz = (FI.pml && FI.pml.cz) || {}, rc = (FI.rel && FI.rel.clis) || {};
   Object.keys(cl).filter(c => cl[c].gas || cl[c].agua).forEach(c => { const p = cl[c] || {}, R = rc[c];
     pmr[c] = [p.tier || cz[c] || "", p.gas ? 1 : 0, p.agua ? 1 : 0, (p.cza || cz[c]) ? 1 : 0, R ? R.f : null, R ? R.pct : null, R ? (R.progs || []).reduce((s, x) => s + ((x.dv || []).length), 0) : 0, R && R.nota ? esc(String(R.nota).slice(0, 160)) : ""]; });
+  try { const S = pmSugList(FI.rank, FI.pml, FI.rel, FI.sug); if (S) S.out.filter(x => x.sc >= 50 && !pmr[x.cli]).forEach(x => { const R = x.rel;
+    pmr[x.cli] = ["", 0, 0, 0, R ? R.f : null, R ? R.pct : null, R ? (R.progs || []).reduce((s, y) => s + ((y.dv || []).length), 0) : 0, R && R.nota ? esc(String(R.nota).slice(0, 160)) : "", x.sc]; }); } catch(e){ console.error(e); }
   d = Object.assign({}, d, {pmr});
   fr.contentWindow.postMessage({tipo:"mapa_cli", d}, "*");
 }
@@ -5127,7 +5144,7 @@ async function fichaLoad(force){
   const yms = Object.keys(GER.idx.m).sort().reverse().slice(0, 2); FI.yms = yms;
   const op = async (k, cred) => { try { const p = await apiGet(k); if (!p || !p.data) return null; return Object.assign(await openData(p, cred), {up:p.updated}); } catch(e){ return null; } };
   for (const ym of yms) if (!FI.gs[ym] || force){ const g = await op(gsKey(ym), GER.cred); if (g) FI.gs[ym] = Object.assign(fiPrep(g), {up:g.up}); }
-  [FI.cb, FI.cbv, FI.pml, FI.rel, FI.drop] = await Promise.all([op("combos"), op("cb_venta", GER.cred), op("pm_list"), op("pm_rel"), op("drop")]);
+  [FI.cb, FI.cbv, FI.pml, FI.rel, FI.drop, FI.rank, FI.sug] = await Promise.all([op("combos"), op("cb_venta", GER.cred), op("pm_list"), op("pm_rel"), op("drop"), op("pm_rank"), op("pm_sug")]);
   FI.ok = true;
 }
 const FI_UN = {U:"UNG", C:"CERVEZA", A:"AGUAS ECO"};
@@ -5305,6 +5322,35 @@ async function publishRot(admin, gc, idx){
   await apiPut("rot", admin, Object.assign(await sealData({yms:used, dias, v, u:[...U], dd, last}), {updated:new Date().toISOString()}));
   FRV.rot = undefined;
 }
+/* ===== Sugeridos para PM: por cliente, bultos de core (sin 2,25), single serve y Gatorade del último mes completo ===== */
+const SUG_CORE = /^(PEPSI|PEPSI BLACK|7 ?UP|7 ?UP FREE|PASO DE LOS TOROS)$/;
+async function publishPmSug(admin, gc, idx){
+  const yms = Object.keys(idx.m).sort().reverse(); if (!yms.length) return;
+  const ym = yms.find(k => gFull(k, idx.m[k].d)) || yms[0];
+  let gs = FRESH_GS[ym]; if (!gs){ const p = await apiGet(gsKey(ym)); if (!p || !p.data) return; gs = await openData(p, gc); }
+  if (!gs || !gs.cs) return;
+  const tipo = gs.sku.map(s => { const [mar, cal, un] = gs.pk[s[2]] || []; if (un !== "UNG") return 0;
+    const n = parseFloat(String(cal || "").replace(",", ".")) || 0;
+    if (mar === "GATORADE") return 4;
+    let t = 0; if (SUG_CORE.test(mar || "") && !/2250|2\.25/.test(cal || "")) t |= 1;
+    if (n >= 200 && n <= 600 && /CC/.test(cal || "")) t |= 2; return t; });
+  const c = {};
+  gs.cs.forEach(([cli, fl]) => { const a = [0, 0, 0]; for (let i = 0; i < fl.length; i += 2){ const t = tipo[fl[i]], bu = fl[i + 1]; if (t === 4) a[2] += bu; else { if (t & 1) a[0] += bu; if (t & 2) a[1] += bu; } }
+    if (a[0] || a[1] || a[2]) c[String(cli)] = a.map(v => Math.round(v * 10) / 10); });
+  await apiPut("pm_sug", admin, Object.assign(await sealData({ym, c}), {updated:new Date().toISOString()}));
+}
+/* puntaje: core 40 + SS 30 + Gatorade 30 contra el PM típico de AS (mediana); el relevamiento suma hasta 20 */
+function pmSugList(rank, list, rel, sug){
+  if (!rank || !sug || !sug.c) return null;
+  const L = (list && list.clis) || {}, R = (rel && rel.clis) || {}, C = sug.c;
+  const as = rank.rows.filter(r => r[3] === "AS");
+  const med = i => { const v = as.filter(r => L[r[0]] && L[r[0]].gas && C[r[0]]).map(r => C[r[0]][i]).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : [50, 60, 4][i]; };
+  const M = [med(0), med(1), med(2)].map(v => Math.max(v, 1)), W = [40, 30, 30];
+  const out = as.filter(r => !L[r[0]]).map(r => { const a = C[r[0]] || [0, 0, 0], rl = R[r[0]] || null;
+    let sc = a.reduce((s, v, i) => s + W[i] * Math.min(v / M[i], 1.25) / 1.25, 0); if (rl) sc += 20 * Math.min(rl.pct / 0.7, 1);
+    return {cli:r[0], rs:r[1], fdv:r[2], bu:r[4], a, rel:rl, sc:Math.min(100, Math.round(sc))}; }).sort((x, y) => y.sc - x.sc || y.bu - x.bu);
+  return {ym:sug.ym, M, out, n:as.filter(r => !L[r[0]]).length};
+}
 /* ===== Precio y acciones: lista nueva vs anterior (lp_hist) + venta (rot) + Book; atado a frescura ===== */
 const PA = {d:undefined, f:""}, PA_MIN = 0.045;
 const paYmd = f => { const k = lpKey(f); return /^\d{8}$/.test(k) ? k.slice(0, 4) + "-" + k.slice(4, 6) + "-" + k.slice(6, 8) : ""; };
@@ -5312,8 +5358,12 @@ async function paLoad(force){
   if (PA.d !== undefined && !force) return PA.d;
   const g = async k => { try { const p = await apiGet(k); return p && p.data ? await openData(p) : null; } catch(e){ return null; } };
   const [H, R, B, C] = await Promise.all([g("lp_hist"), g("rot"), g("book_acc"), g("combos")]);
-  if (!H || !H.items || H.items.length < 2){ PA.d = null; return null; }
-  const it = H.items.slice().sort((a, b) => lpKey(a.fecha).localeCompare(lpKey(b.fecha))), N = it[it.length - 1], O = it[it.length - 2];
+  const cpL = P => { const o = {}; for (const c in P) o[c] = [P[c].pl || 0, P[c].f || 0, P[c].pnit || 0, P[c].ii || 0]; return o; };
+  const all = [...(H && H.items || [])]; const addI = x => { if (x && x.p && x.fecha && !all.some(y => y.fecha === x.fecha)) all.push(x); };
+  if (C && C.lpPrev) addI(C.lpPrev); if (C && C.precios && C.precios.p) addI({fecha:C.precios.fecha, p:cpL(C.precios.p)});
+  PA.tiene = all.map(x => x.fecha);
+  if (all.length < 2){ PA.d = null; return null; }
+  const it = all.sort((a, b) => lpKey(a.fecha).localeCompare(lpKey(b.fecha))), N = it[it.length - 1], O = it[it.length - 2];
   const P = C && C.precios && C.precios.p || {}, ung = R && R.u ? new Set(R.u.map(String)) : null;
   const f0 = paYmd(N.fecha), last = R && R.last || "";
   let hab = 0; if (f0 && last > f0){ const d = new Date(+f0.slice(0, 4), +f0.slice(5, 7) - 1, +f0.slice(8, 10)), e = new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8, 10)); for (; d < e; ){ d.setDate(d.getDate() + 1); if (d.getDay() !== 0) hab++; } }
@@ -5343,7 +5393,7 @@ const paPct = p => (p > 0 ? "+" : "") + (Math.round(p * 1000) / 10).toLocaleStri
 async function paRender(){
   const el = $("gerPa"); el.innerHTML = `<p class="pa-sub">Cargando…</p>`;
   const D = await paLoad(true);
-  if (!D){ el.innerHTML = `<div class="fr-empty">Hacen falta <b>dos listas de precios</b> cargadas (la anterior y la nueva). Subí la lista nueva por el <b>Centro de carga</b>: la anterior queda guardada sola.</div>`; return; }
+  if (!D){ const t = PA.tiene || []; el.innerHTML = `<div class="fr-empty">${t.length ? `Tengo cargada la lista del <b>${esc(t.join(", "))}</b>. Falta la <b>lista anterior</b> para comparar: subila una vez por el <b>Centro de carga</b> (no pisa la vigente, queda guardada como anterior).` : `Subí la lista de precios por el <b>Centro de carga</b>.`}</div>`; return; }
   const f = PA.f, L = D.rows.filter(r => f === "u" ? !r.ag : f === "a" ? r.ag : true);
   const top = L.filter(r => r.pct >= 0.01 && r.v > 0).sort((a, b) => b.hl * b.pct - a.hl * a.pct).slice(0, 15);
   const mx = D.mList.filter(m => m.v > 0 || D.mList.length < 40).sort((a, b) => b.p - a.p), mTop = mx[0], mCero = mx.filter(m => Math.abs(m.p) < 0.0005 && m.m).map(m => m.m);
@@ -5668,7 +5718,8 @@ async function cgEstado(silent){
 async function cgRequisitos(){
   const el = $("cgReq"), out = [], gp = gerPass(), op = async (k, cred) => { const p = await apiGet(k).catch(() => null); if (!p || !p.data) return {p:null}; try { return {p, d:await openData(p, cred)}; } catch(e){ return {p, err:1}; } };
   try {
-    const [rot, pml, rel] = await Promise.all([op("rot"), op("pm_list"), op("pm_rel")]);
+    const [rot, pml, rel, sug] = await Promise.all([op("rot"), op("pm_list"), op("pm_rel"), op("pm_sug")]);
+    if (rot.p && !sug.p) out.push(["Base plana (último mes completo)", "Hace falta para calcular los 🎯 Sugeridos para PM (core, single serve y Gatorade por cliente)."]);
     if (rot.p && rot.d && !rot.d.dd) out.push(["Base plana (noviembre y diciembre)", "Frescura todavía usa la venta promedio: subida de nuevo, quiebre y riesgo descuentan la venta real de cada día."]);
     if (pml.p && pml.d && !pml.d.cz) out.push(["PI (programa de mercado)", "Hace falta para ver el PM de cerveza en la ficha del PDV."]);
     if (rel.p && rel.d && rel.d.v !== 2) out.push(["Relevamiento", "Exportalo de nuevo desde la app y subilo: así se ven la devolución, los aciertos y los desvíos."]);
@@ -5819,9 +5870,9 @@ async function loadPm(force){
   $("pmUpd").textContent = "Cargando…";
   try {
     if (!PM.rank || force){
-      const [a, b, c, d] = await Promise.all(["pm_rank", "pm_list", "pm_rel", "pm_pago"].map(k => apiGet(k).catch(() => null)));
-      const op = async p => p && p.data ? await openData(p) : null;
-      PM.rank = await op(a); PM.list = await op(b); PM.rel = await op(c); PM.pago = (await op(d)) || {};
+      const [a, b, c, d, e] = await Promise.all(["pm_rank", "pm_list", "pm_rel", "pm_pago", "pm_sug"].map(k => apiGet(k).catch(() => null)));
+      const op = async p => { try { return p && p.data ? await openData(p) : null; } catch(err){ return null; } };
+      PM.rank = await op(a); PM.list = await op(b); PM.rel = await op(c); PM.pago = (await op(d)) || {}; PM.sug = await op(e);
       PM.upd = [a, b, c].map(p => p && p.updated).filter(Boolean).sort().pop();
     }
     if (!PM.rank){
@@ -5877,6 +5928,8 @@ function pmRender(){
 
   /* tabla */
   const q = norm($("pmQ").value.trim()), pr = $("pmProm").value, rf = $("pmRelF").value, pf = $("pmPagF").value;
+  const isSug = PM.f === "sug"; $("pmSug").hidden = !isSug; $("pmSnap2").hidden = isSug; $("pmPagF").hidden = isSug;
+  if (isSug){ pmSugRender(q, pr, rf); return; }
   let rows = all.filter(x => (!PM.f || (PM.f === "pm" ? x.pm : !x.pm)) && (!pr || x.fdv === pr) && (!rf || (rf === "si" ? x.rel : !x.rel)) && (!pf || (pf === "si" ? x.pago : !x.pago))
     && (!q || norm(x.cli + " " + x.rs).includes(q)));
   const key = PM.sort === "s" ? "ps" : "pv";
@@ -5890,6 +5943,23 @@ function pmRender(){
       <td>${pmTags(x)}</td><td>${pmRelTxt(x, true)}${x.rel && x.rel.progs ? `<small class="pm-pr">${x.rel.progs.map(p => esc(p.n) + " " + Math.round(p.pct * 100) + "%").join(" · ")}</small>` : ""}</td>
       <td class="n">${x.pm ? `<button class="pm-pay${x.pago ? " on" : ""}" data-pay="${esc(x.cli)}" title="${x.pago ? "Pagado el " + fmtD(x.pago) : "Marcar como pagado"}">${x.pago ? "✓ Pagado" : "Marcar"}</button>` : ""}</td></tr>`;
   }).join("") || `<tr><td colspan="9" class="empty">No hay clientes con esos filtros.</td></tr>`;
+}
+
+function pmSugRender(q, pr, rf){
+  const el = $("pmSug"), S = pmSugList(PM.rank, PM.list, PM.rel, PM.sug);
+  if (!S){ el.innerHTML = `<div class="fr-empty">Los sugeridos se calculan cuando se sube la <b>base plana en el Tablero gerencial</b> (Centro de carga). Subila una vez y aparecen acá.</div>`; return; }
+  const all = S.out, hot = all.filter(x => x.sc >= 75), ev = all.filter(x => x.sc >= 50 && x.sc < 75), relv = all.filter(x => x.sc >= 50 && !x.rel);
+  const rows = all.filter(x => x.sc >= 50 && (!pr || x.fdv === pr) && (!rf || (rf === "si" ? x.rel : !x.rel)) && (!q || norm(x.cli + " " + x.rs).includes(q)));
+  const ch = (v, m) => `<span class="sg-c ${v >= m ? "ok" : v > 0 ? "mid" : "no"}">${v >= m ? "✓" : v > 0 ? "·" : "✗"} ${fmtN(Math.round(v))} btos</span>`;
+  const k = (l, v, s, cls) => `<div class="pm-k${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
+  el.innerHTML = `<div class="pm-kpis sg-k">${k("Meter ya", fmtN(hot.length), "se parecen a los que ya tienen PM", "sg-y")}${k("Para evaluar", fmtN(ev.length), "puntaje entre 50 y 74")}${k("AS sin PM", fmtN(S.n), "compraron en " + fiMes(S.ym))}${k("Para relevar", fmtN(relv.length), "sumar ejecución antes de dar de alta", "rel")}</div>
+  <div class="sg-cr"><div>🥤 <b>Core</b> sin value 2,25 · el cliente PM típico compra <b>${fmtN(Math.round(S.M[0]))} btos/mes</b></div><div>🧃 <b>Single serve</b> · típico PM <b>${fmtN(Math.round(S.M[1]))} btos/mes</b></div><div>⚡ <b>Gatorade</b> · típico PM <b>${fmtN(Math.round(S.M[2]))} btos/mes</b></div><div>📸 <b>Ejecución</b> del relevamiento: góndola, frío, puntera</div></div>
+  <div class="acts"><p class="count">${fmtN(rows.length)} sugeridos · venta de ${fiMes(S.ym)} · ordenado por puntaje</p></div>
+  <div class="tbl"><table class="pm-t sg-t"><thead><tr><th class="c1">Cliente</th><th>Promotor</th><th>Core (sin 2,25)</th><th>Single serve</th><th>Gatorade</th><th>Ejecución</th><th>Puntaje</th><th></th></tr></thead><tbody>${rows.map(x => `<tr>
+    <td class="c1 pm-cli"><b>${esc(x.cli)}</b> · ${esc(x.rs)}</td><td>${esc(tc(x.fdv))}</td><td>${ch(x.a[0], S.M[0])}</td><td>${ch(x.a[1], S.M[1])}</td><td>${ch(x.a[2], S.M[2])}</td>
+    <td>${x.rel ? pmRelTxt(x) : `<span class="sg-c rel">📸 Relevar</span>`}</td>
+    <td class="sg-sc"><span class="sg-bar"><i style="width:${x.sc}%"></i></span><b>${x.sc}</b></td><td><span class="sg-tg ${x.sc >= 75 ? "hot" : ""}">${x.sc >= 75 ? "🔥 Meter ya" : "👀 Evaluar"}</span></td></tr>`).join("") || `<tr><td colspan="8" class="empty">No hay sugeridos con esos filtros.</td></tr>`}</tbody></table></div>
+  <p class="pm-sub" style="margin-top:10px">Puntaje: core 40 + single serve 30 + Gatorade 30, comparado con lo que compra un cliente PM típico de autoservicio. Si el cliente se relevó, la ejecución suma hasta 20 puntos. Los que dicen <b>📸 Relevar</b> entran en la ruta <b>PM a relevar</b> del mapa.</p>`;
 }
 
 /* filtros y orden */
