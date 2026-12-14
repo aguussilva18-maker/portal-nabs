@@ -777,7 +777,7 @@ td.hb{white-space:nowrap}
     </div>
 
     <div class="out"><button id="out">Cerrar sesión</button></div>
-    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 65 · 14/12</p>
+    <p id="ver" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px">Versión 66 · 14/12</p>
   </section>
 
   <section id="vGrillas" class="view" hidden>
@@ -5946,21 +5946,36 @@ function pmRender(){
 }
 
 function pmSugRender(q, pr, rf){
-  const el = $("pmSug"), S = pmSugList(PM.rank, PM.list, PM.rel, PM.sug);
+  const el = $("pmSug"), S = pmSugList(PM.rank, PM.list, PM.rel, PM.sug); PM.sugS = S;
   if (!S){ el.innerHTML = `<div class="fr-empty">Los sugeridos se calculan cuando se sube la <b>base plana en el Tablero gerencial</b> (Centro de carga). Subila una vez y aparecen acá.</div>`; return; }
   const all = S.out, hot = all.filter(x => x.sc >= 75), ev = all.filter(x => x.sc >= 50 && x.sc < 75), relv = all.filter(x => x.sc >= 50 && !x.rel);
-  const rows = all.filter(x => x.sc >= 50 && (!pr || x.fdv === pr) && (!rf || (rf === "si" ? x.rel : !x.rel)) && (!q || norm(x.cli + " " + x.rs).includes(q)));
+  const sf = PM.sf || "", rows = all.filter(x => x.sc >= 50 && (!sf || (sf === "hot" ? x.sc >= 75 : sf === "ev" ? x.sc < 75 : !x.rel)) && (!pr || x.fdv === pr) && (!rf || (rf === "si" ? x.rel : !x.rel)) && (!q || norm(x.cli + " " + x.rs).includes(q)));
+  PM.sugRows = rows;
   const ch = (v, m) => `<span class="sg-c ${v >= m ? "ok" : v > 0 ? "mid" : "no"}">${v >= m ? "✓" : v > 0 ? "·" : "✗"} ${fmtN(Math.round(v))} btos</span>`;
   const k = (l, v, s, cls) => `<div class="pm-k${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
   el.innerHTML = `<div class="pm-kpis sg-k">${k("Meter ya", fmtN(hot.length), "se parecen a los que ya tienen PM", "sg-y")}${k("Para evaluar", fmtN(ev.length), "puntaje entre 50 y 74")}${k("AS sin PM", fmtN(S.n), "compraron en " + fiMes(S.ym))}${k("Para relevar", fmtN(relv.length), "sumar ejecución antes de dar de alta", "rel")}</div>
   <div class="sg-cr"><div>🥤 <b>Core</b> sin value 2,25 · el cliente PM típico compra <b>${fmtN(Math.round(S.M[0]))} btos/mes</b></div><div>🧃 <b>Single serve</b> · típico PM <b>${fmtN(Math.round(S.M[1]))} btos/mes</b></div><div>⚡ <b>Gatorade</b> · típico PM <b>${fmtN(Math.round(S.M[2]))} btos/mes</b></div><div>📸 <b>Ejecución</b> del relevamiento: góndola, frío, puntera</div></div>
-  <div class="acts"><p class="count">${fmtN(rows.length)} sugeridos · venta de ${fiMes(S.ym)} · ordenado por puntaje</p></div>
+  <div class="chips sg-f">${[["", "Todos"], ["hot", "🔥 Meter ya"], ["ev", "👀 Evaluar"], ["rel", "📸 Para relevar"]].map(([k, l]) => `<button type="button" class="chip${sf === k ? " on" : ""}" data-sf="${k}">${l}</button>`).join("")}</div>
+  <div class="acts"><p class="count">${fmtN(rows.length)} sugeridos · venta de ${fiMes(S.ym)} · ordenado por puntaje</p><button type="button" class="act" id="sgCopy">📋 Copiar imagen</button><button type="button" class="act" id="sgXls">⬇ Descargar Excel</button></div>
   <div class="tbl"><table class="pm-t sg-t"><thead><tr><th class="c1">Cliente</th><th>Promotor</th><th>Core (sin 2,25)</th><th>Single serve</th><th>Gatorade</th><th>Ejecución</th><th>Puntaje</th><th></th></tr></thead><tbody>${rows.map(x => `<tr>
     <td class="c1 pm-cli"><b>${esc(x.cli)}</b> · ${esc(x.rs)}</td><td>${esc(tc(x.fdv))}</td><td>${ch(x.a[0], S.M[0])}</td><td>${ch(x.a[1], S.M[1])}</td><td>${ch(x.a[2], S.M[2])}</td>
     <td>${x.rel ? pmRelTxt(x) : `<span class="sg-c rel">📸 Relevar</span>`}</td>
     <td class="sg-sc"><span class="sg-bar"><i style="width:${x.sc}%"></i></span><b>${x.sc}</b></td><td><span class="sg-tg ${x.sc >= 75 ? "hot" : ""}">${x.sc >= 75 ? "🔥 Meter ya" : "👀 Evaluar"}</span></td></tr>`).join("") || `<tr><td colspan="8" class="empty">No hay sugeridos con esos filtros.</td></tr>`}</tbody></table></div>
   <p class="pm-sub" style="margin-top:10px">Puntaje: core 40 + single serve 30 + Gatorade 30, comparado con lo que compra un cliente PM típico de autoservicio. Si el cliente se relevó, la ejecución suma hasta 20 puntos. Los que dicen <b>📸 Relevar</b> entran en la ruta <b>PM a relevar</b> del mapa.</p>`;
 }
+
+$("pmSug").addEventListener("click", e => {
+  const f = e.target.closest("[data-sf]"); if (f){ PM.sf = f.dataset.sf; pmRender(); return; }
+  if (e.target.closest("#sgCopy")) return copyBlob(snapBlob($("pmSug"), c => { c.querySelectorAll(".acts,.sg-f").forEach(x => x.remove()); const tb = c.querySelector(".tbl"); if (tb){ tb.style.maxHeight = "none"; tb.style.overflow = "visible"; } }), "sugeridos_pm.png", $("sgCopy"));
+  if (e.target.closest("#sgXls")){
+    const S = PM.sugS, rows = PM.sugRows || []; if (!S) return;
+    const head = ["Cliente", "Razón social", "Promotor", "Core sin 2,25 (btos)", "Single serve (btos)", "Gatorade (btos)", "Bultos totales", "Puntaje", "Sugerencia", "Último relevamiento", "% ejecución", "Devolución"];
+    const data = rows.map(x => [isNaN(+x.cli) ? x.cli : +x.cli, x.rs, tc(x.fdv), Math.round(x.a[0]), Math.round(x.a[1]), Math.round(x.a[2]), x.bu, x.sc, x.sc >= 75 ? "Meter ya" : "Evaluar", x.rel ? fmtD(x.rel.f) : "Relevar", x.rel ? Math.round(x.rel.pct * 100) + "%" : "", x.rel && x.rel.nota || ""]);
+    const ref = [[], ["Cliente PM típico de AS (" + fiMes(S.ym) + ")", "", "", Math.round(S.M[0]), Math.round(S.M[1]), Math.round(S.M[2])]];
+    const ws = XLSX.utils.aoa_to_sheet([head, ...data, ...ref]); ws["!cols"] = head.map((h, i) => ({wch: i === 1 ? 34 : i === 11 ? 50 : 14}));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Sugeridos PM"); XLSX.writeFile(wb, "sugeridos_pm_" + pmYM() + ".xlsx"); toast("⬇ Excel descargado");
+  }
+});
 
 /* filtros y orden */
 $("pmPmF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; PM.f = b.dataset.f; $("pmPmF").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b)); pmRender(); });
