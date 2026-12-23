@@ -3541,7 +3541,8 @@ const money = v => "$ " + Math.round(v).toLocaleString("es-AR");
    Final = Neto + IVA + Imp. internos (+ percepción % sobre neto + imp. internos, si se cargó). FP = four-pack (4 unidades). */
 function compFor(c){
   const C = (CB.data && CB.data.comp) || COMBO_COMP_DEFAULT;
-  const e = C[c.code] || Object.values(C).find(x => x.ch && String(x.ch) === String(c.id)) || Object.values(C).find(x => x.n && norm(x.n) === norm(c.name));
+  /* Solo por código de combo o código CHESS: por nombre un combo podía llevarse los SKUs de otro */
+  const e = C[c.code] || Object.values(C).find(x => x.ch && String(x.ch) === String(c.id));
   return e ? (Array.isArray(e) ? e : e.l) : null;
 }
 function cbCalc(c){
@@ -3747,10 +3748,14 @@ $("cbRead").addEventListener("click", async () => {
       const prev = saved ? new Set(saved.cards.map(c => baseN(c.name))) : null;
       const bajaNames = new Set(C.filter(r => B.bajas[r.code]).map(r => norm(B.bajas[r.code])));
       cards = [];
-      const BEER = /STELLA|QUILMES|BRAH|CORONA|PURE GOLD|LATON|LATA SA|\bMUL\b|PORRON|BUDWEISER|PATAGONIA|ANDES ORIGEN|MICHELOB/i;
-      const ocultas = C.filter(r => !B.combos[r.code] && BEER.test(r.desc)).length;
-      if (ocultas) extra += `<br>${ocultas} combos de cerveza de CHESS no se muestran (no son NABs).`;
-      C.filter(r => B.combos[r.code] || !BEER.test(r.desc)).forEach(r => {
+      /* Un combo de CHESS que no está en el Book solo se muestra si figura por código en la composición
+         (así quedan afuera los de cerveza u otras distribuidoras, se llamen como se llamen) */
+      const compSel = fx ? parseComp(XLSX.read(await fx.arrayBuffer(), {type:"array"})) : saved && saved.comp || COMBO_COMP_DEFAULT;
+      const enComp = r => !!compSel && (!!compSel[r.code] || Object.values(compSel).some(x => x && x.ch && String(x.ch) === String(r.id)));
+      const mostrar = r => !!B.combos[r.code] || !!B.bajas[r.code] || enComp(r);
+      const ocultas = C.filter(r => !mostrar(r)).length;
+      if (ocultas) extra += `<br>${ocultas} combos de CHESS no se muestran: no están en el Book ni en la composición (cerveza u otras distribuidoras).`;
+      C.filter(mostrar).forEach(r => {
         const bk = B.combos[r.code], baja = !!B.bajas[r.code] && !bk;
         const name = bk ? bk.name : r.desc;
         let st = baja ? "baja" : "ok", note = "";
@@ -3762,7 +3767,7 @@ $("cbRead").addEventListener("click", async () => {
       });
       const mf = fb.name.match(/(\d{1,2})[._-](\d{1,2})[._-](\d{4})/);
       bookFecha = mf ? mf[1].padStart(2,"0") + "/" + mf[2].padStart(2,"0") + "/" + mf[3] : "";
-      const sinCh = C.filter(r => !B.combos[r.code] && !B.bajas[r.code] && !BEER.test(r.desc)).length;
+      const sinCh = C.filter(r => !B.combos[r.code] && !B.bajas[r.code] && enComp(r)).length;
       if (sinCh) extra += `<br>${sinCh} combo${sinCh > 1 ? "s" : ""} de CHESS no figura${sinCh > 1 ? "n" : ""} en el Book: se muestran con los datos de CHESS.`;
     } else {
       if (!saved) throw new Error("Todavía no hay combos cargados: subí el Book y CHESS");
